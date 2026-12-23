@@ -1,0 +1,10 @@
+node_modules/
+.vitepress/cache/
+.vitepress/dist/
+.vitepress/data/
+public/feed.xml
+tracks/*.md
+!tracks/index.md
+.DS_Store
+Thumbs.db
+*.log

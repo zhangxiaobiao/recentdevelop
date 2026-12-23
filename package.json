@@ -1,0 +1,21 @@
+{
+  "name": "cognition-daily-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/build-catalog.mjs && vitepress dev",
+    "build": "node scripts/build-catalog.mjs && vitepress build",
+    "preview": "vitepress preview",
+    "validate": "node scripts/build-catalog.mjs --check && node scripts/check-links.mjs",
+    "ingest": "node scripts/ingest.mjs",
+    "publish": "node scripts/publish.mjs"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "vitepress": "^1.6.4",
+    "zod": "^4.6.7"
+  }
+}

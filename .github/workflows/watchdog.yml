@@ -1,0 +1,68 @@
+name: content-watchdog
+
+on:
+  schedule:
+    - cron: '45 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/build-catalog.mjs
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs')
+            const cat = JSON.parse(fs.readFileSync('.vitepress/data/catalog.json', 'utf8'))
+            const now = new Date()
+            const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(now)
+            const dates = cat.lectures.map(l => l.date).sort()
+            const latest = dates[dates.length - 1]
+            if (latest === today) {
+              core.info(`今天 ${today} 已上线（最新一讲 ${latest}），无需提醒`)
+              return
+            }
+            const lastNum = cat.lectures.length
+              ? Math.max(...cat.lectures.map(l => Number(l.id)))
+              : 0
+            const nextId = String(lastNum + 1).padStart(3, '0')
+            const title = `内容巡查：${today} 第 ${nextId} 讲未上线`
+            if (cat.lectures.some(l => l.date === today)) {
+              core.info('已存在当日日期的讲次，跳过')
+              return
+            }
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 30,
+            })
+            if (issues.some(i => i.title === title)) {
+              core.info('已有同名 Issue，跳过')
+              return
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body: [
+                `最新一讲的日期是 **${latest}**，今天 **${today}** 还没有第 ${nextId} 讲上线。`,
+                '',
+                '排查顺序：',
+                '1. 08:30 的认知拓展自动化是否跑完、是否生成 `第NNN讲.meta.json` / `.md` / `交互版.html`；',
+                '2. 在站点目录执行 `npm run publish`（ingest → catalog → 构建预检 → push）；',
+                '3. 看 Actions 的 `deploy-pages` 是否有失败。',
+              ].join('\n'),
+            })
+            core.info(`已创建 Issue：${title}`)
