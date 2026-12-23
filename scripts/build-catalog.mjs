@@ -29,6 +29,11 @@ const TRACK_SLUGS = {
   因果与反馈: 'causal-feedback',
   复杂系统: 'complex-systems',
   博弈与策略: 'games-strategy',
+  睡眠与健康: 'sleep-health',
+  育儿与发展: 'parenting-development',
+  城市与通勤: 'city-commute',
+  消费与决策: 'consumption-decision',
+  生活科学: 'life-science',
   未归类: 'misc',
 }
 
