@@ -12,11 +12,15 @@ const catalog = fs.existsSync(catalogPath)
 const BASE = process.env.SITE_BASE ?? '/recentdevelop/'
 const SITE = (process.env.SITE_URL ?? 'https://zhangxiaobiao.github.io/recentdevelop/').replace(/\/?$/, '/')
 
-const seg = new Intl.Segmenter('zh', { granularity: 'word' })
-const tokenize = (text: string) =>
-  [...seg.segment(String(text).toLowerCase())]
+// VitePress 本地搜索会把 miniSearch.options 里的函数 toString 后序列化到客户端、
+// 用 new Function 重新执行：闭包变量会丢失（曾因此报 "seg is not defined" 导致搜索无反应）。
+// 所以 tokenize 必须自包含：在函数体内部创建 Intl.Segmenter，不引用外部变量。
+const tokenize = (text: string) => {
+  const seg = new Intl.Segmenter('zh', { granularity: 'word' })
+  return [...seg.segment(String(text).toLowerCase())]
     .filter((s) => s.isWordLike)
     .map((s) => s.segment)
+}
 
 export default defineConfig({
   lang: 'zh-CN',
