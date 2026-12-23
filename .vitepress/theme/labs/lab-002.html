@@ -1,0 +1,163 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="sec-sleep-curve">
+  <div class="wrap">
+    <span class="sno">01 · 48 小时双曲线：S 怎么爬、C 怎么摆</span>
+    <h2>睡够 8 小时，醒来时的 S 为什么一模一样</h2>
+    <p class="sdek">绿线是稳态睡眠压力 <code class="k">S</code>：醒着 <code class="k">S(t) = 1 − (1 − S_wake)·e^(−t/18.2)</code>，睡着 <code class="k">S(t) = S_bed·e^(−t/4.2)</code>；稳态由 <code class="k">a = e^(−T_s/4.2)</code>、<code class="k">b = e^(−T_w/18.2)</code> 给出 <code class="k">S_wake = a(1−b)/(1−ab)</code>。蓝虚线是同轴的昼夜节律 <code class="k">C</code>（示意：峰在 16:00 附近、谷在 04:00 附近），两条琥珀虚线是标准参数里的阈值中心值 <code class="k">H⁺≈0.67</code> 与 <code class="k">H⁻≈0.17</code>（它们会随 C 摆动，所以 S 曲线不必正好碰到线）。阴影是睡眠区间。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>起床时刻 <b><span id="slc-wakeOut">07:00</span></b></label>
+        <input type="range" id="slc-wake" min="5" max="10" step="0.5" value="7" />
+        <div class="unit">先定起床时间：它比入睡时间更能锚住节律</div>
+      </div>
+      <div class="fld">
+        <label>睡眠时长 T<sub>s</sub> <b><span id="slc-lenOut">8.00</span> h</b></label>
+        <input type="range" id="slc-len" min="5" max="10" step="0.25" value="8" />
+        <div class="unit">清醒时长自动 = 24 − T<sub>s</sub></div>
+      </div>
+    </div>
+    <canvas id="slc-canvas" class="chart" aria-label="48小时睡眠压力与昼夜节律曲线"></canvas>
+    <div class="stats">
+      <div class="stat j"><span>醒时压力 S_wake（稳态）</span><b id="slc-sw">0.093</b><em>醒来那一刻还剩多少</em></div>
+      <div class="stat a"><span>睡前压力 S_bed（稳态）</span><b id="slc-sb">0.623</b><em>入睡那一刻攒了多少</em></div>
+      <div class="stat u"><span>本夜消掉的比例 1−e^(−T_s/4.2)</span><b id="slc-cut">85.1%</b><em>“恢复得干不干净”</em></div>
+      <div class="stat c"><span>相对 16+8 基准的 S_wake</span><b id="slc-vs">+0%</b><em>基准 0.093（16 h 醒 + 8 h 睡）</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：把 T<sub>s</sub> 从 8 拖到 6，看睡前压力从 0.623 涨到 0.690、醒时压力从 0.093 涨到 0.165（+78%）；再拖动起床时刻——S 曲线的形状不变，变的是它相对蓝虚线 C 的位置，这正是“同样 8 小时、醒来感受不同”的来源。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-caffeine">
+  <div class="wrap">
+    <span class="sno">02 · 咖啡因衰减：下午那杯，睡前还剩多少</span>
+    <h2>咖啡挡的是信号，不是睡眠压力</h2>
+    <p class="sdek">健康成人咖啡因半衰期约 5 小时（吸烟者最多缩短 50%，孕晚期可延长到 15 小时）。一级消除：<code class="k">mg(t) = 剂量 × 2^(−t/半衰期)</code>。拖时间、剂量、半衰期和目标就寝时刻，看就寝时还剩多少。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>摄入时刻 <b><span id="cf-timeOut">15:00</span></b></label>
+        <input type="range" id="cf-time" min="6" max="21" step="0.5" value="15" />
+        <div class="unit">按 24 小时制</div>
+      </div>
+      <div class="fld">
+        <label>剂量 <b><span id="cf-doseOut">200</span> mg</b></label>
+        <input type="range" id="cf-dose" min="50" max="400" step="25" value="200" />
+        <div class="unit">一杯手冲/中杯咖啡大致量级</div>
+      </div>
+      <div class="fld">
+        <label>半衰期 <b><span id="cf-hlOut">5.00</span> h</b></label>
+        <input type="range" id="cf-hl" min="3" max="7" step="0.25" value="5" />
+        <div class="unit">吸烟者更短；孕晚期、部分药物更长</div>
+      </div>
+      <div class="fld">
+        <label>目标就寝时刻 <b><span id="cf-bedOut">23:00</span></b></label>
+        <input type="range" id="cf-bed" min="21" max="25" step="0.5" value="23" />
+        <div class="unit">过了 24:00 记为次日 0–1 点</div>
+      </div>
+    </div>
+    <canvas id="cf-canvas" class="chart" aria-label="咖啡因浓度随时间的衰减曲线"></canvas>
+    <div class="stats">
+      <div class="stat c"><span>就寝时残留</span><b id="cf-res">66.0 mg</b><em>占摄入剂量的 <span id="cf-pct">33</span>%</em></div>
+      <div class="stat a"><span>降到 50 mg 需要</span><b id="cf-t50">10.0 h</b><em>50 mg ≈ 200 mg 的四分之一</em></div>
+      <div class="stat j"><span>要 ≤ 50 mg，最晚摄入时刻</span><b id="cf-latest">13:00</b><em>= 就寝时刻 − 上述小时数</em></div>
+      <div class="stat u"><span>就寝残留 ÷ 50 mg 阈值</span><b id="cf-ratio">1.3×</b><em>超过 1 倍就说明没降到阈值</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：绿线是体内残留，琥珀横线是 50 mg。固定 15:00、200 mg，把半衰期从 5 拖到 3（吸烟者）或 7：就寝残留会从 66 mg 变成 32 mg 或 91 mg——“我喝了照睡”往往只是半衰期短，不是咖啡没用。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-steady">
+  <div class="wrap">
+    <span class="sno">03 · 稳态与收敛：少睡会不会“无限累积”</span>
+    <h2>每天少睡 1 小时，S 会涨到哪里停下来</h2>
+    <p class="sdek">固定每天睡 T<sub>s</sub> 小时（醒 24 − T<sub>s</sub>），稳态解由 <code class="k">a = e^(−T_s/4.2)</code>、<code class="k">b = e^(−T_w/18.2)</code> 决定：<code class="k">S_wake = a(1−b)/(1−ab)</code>，<code class="k">S_bed = 1 − (1−S_wake)·b</code>。绿线是醒时压力、琥珀线是睡前压力，随 T<sub>s</sub> 变化。</p>
+    <div class="ctl one">
+      <div class="fld">
+        <label>每天睡眠时长 T<sub>s</sub> <b><span id="st-lenOut">8.00</span> h</b></label>
+        <input type="range" id="st-len" min="5" max="10" step="0.25" value="8" />
+        <div class="unit">从 5 h 到 10 h；清醒时长自动 = 24 − T<sub>s</sub></div>
+      </div>
+    </div>
+    <canvas id="st-canvas" class="chart" aria-label="稳态睡眠压力随睡眠时长的变化"></canvas>
+    <div class="stats">
+      <div class="stat j"><span>稳态 S_wake</span><b id="st-sw">0.093</b><em>醒来时的残余压力</em></div>
+      <div class="stat a"><span>稳态 S_bed</span><b id="st-sb">0.623</b><em>入睡时的压力峰值</em></div>
+      <div class="stat u"><span>从 16+8 切换后收敛到 ±0.5% 需要</span><b id="st-days">0 晚</b><em>S 会停下，不是无限累积</em></div>
+      <div class="stat c"><span>本夜消掉的比例</span><b id="st-cut">85.1%</b><em>1 − e^(−T_s/4.2)</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：两条线在 T<sub>s</sub> 小于 7 之后同时抬升。注意醒时压力不是“每晚 +0.1”线性堆上去——试 6 h：第 1 晚 0.159、第 2 晚 0.165、第 3 晚 0.165，两晚就收敛。真正会持续恶化的是认知表现，那不是 S 能描述的（见讲义第 5 节）。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-nap">
+  <div class="wrap">
+    <span class="sno">04 · 小睡回拨：午睡 1 小时，晚上要多熬多久</span>
+    <h2>小睡也在还债，所以它把“困意到位”往后推</h2>
+    <p class="sdek">基准：7:00 起床、16 h 清醒（S_wake = 0.093），23:00 时 S 到 0.623。午后小睡 n 小时，<code class="k">S 小睡后 = S_before × e^(−n/4.2)</code>。因为 S 的上升也是指数型（早快晚慢），“回拨的清醒小时数”总是小于 n 的倍数，但足以把当晚入睡明显推后。绿线 = 回拨的清醒小时数，琥珀线 = 按模型当晚入睡推迟的小时数。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>小睡开始时刻 <b><span id="np-timeOut">14:00</span></b></label>
+        <input type="range" id="np-time" min="12" max="16" step="0.5" value="14" />
+        <div class="unit">越早开始，醒来后要醒着的时间越长</div>
+      </div>
+      <div class="fld">
+        <label>小睡时长 <b><span id="np-lenOut">1.50</span> h</b></label>
+        <input type="range" id="np-len" min="0" max="2" step="0.25" value="1.5" />
+        <div class="unit">0 = 不小睡（对照）</div>
+      </div>
+    </div>
+    <canvas id="np-canvas" class="chart" aria-label="小睡回拨的清醒小时数与入睡推迟"></canvas>
+    <div class="stats">
+      <div class="stat"><span>小睡开始时 S</span><b id="np-before">0.383</b><em>7:00 起床、7 h 清醒后</em></div>
+      <div class="stat j"><span>小睡结束后 S</span><b id="np-after">0.268</b><em>乘 e^(−n/4.2)</em></div>
+      <div class="stat u"><span>相当于回拨清醒</span><b id="np-rewind">3.10 h</b><em>把进度条往回拨</em></div>
+      <div class="stat c"><span>按模型，当晚入睡推迟</span><b id="np-delay">4.61 h</b><em>被回拨掉的，晚上要补回来</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：小睡 0 小时时两条线都在 0；把时长拖到 1.5 h，回拨约 3.1 h，而入睡推迟约 4.6 h——差出来的部分正是“S 越到后面涨得越慢”。实际推迟通常小于这个数（节律与阈值也在把你往睡眠里拉），但方向不会变。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-quiz">
+  <div class="wrap">
+    <span class="sno">05 · 三道检验题</span>
+    <h2>亲手算一遍，再对答案</h2>
+    <p class="sdek">填完再点“提交判分”。数值题允许 ±2% 误差；Q3 为多选（选出全部正确项）。提交后才显示解析。</p>
+
+    <div class="quiz-q">
+      <h3>Q1　某人长期每天 17 h 清醒 + 7 h 睡眠（取 τ<sub>w</sub> = 18.2 h、τ<sub>s</sub> = 4.2 h）。</h3>
+      <p>(a) 稳态下刚醒时的睡眠压力 S_wake = ？（(b) 稳态下入睡前的 S_bed = ？（(c) 与 16 h 醒 + 8 h 睡的稳态 S_wake（=0.093）相比，超出了百分之多少？</p>
+      <div class="ans">
+        <label>(a) S_wake = <input type="number" id="q1a" step="any" inputmode="decimal" placeholder="0.000" /></label>
+        <label>(b) S_bed = <input type="number" id="q1b" step="any" inputmode="decimal" placeholder="0.000" /></label>
+        <label>(c) 超出 <input type="number" id="q1c" step="any" inputmode="decimal" placeholder="%" /><span class="tail">%</span></label>
+      </div>
+      <div class="verdict" id="qz-q1v"></div>
+    </div>
+
+    <div class="quiz-q">
+      <h3>Q2　一杯咖啡含咖啡因 200 mg，半衰期按 5 h 计。</h3>
+      <p>(a) 15:00 喝下，到 23:00 血中残留多少 mg？　(b) 要求 23:00 残留不超过 50 mg，最晚应在就寝前几小时喝下？　(c) 若半衰期为 3 h（如吸烟者），同样 15:00 喝 200 mg，23:00 残留多少 mg？</p>
+      <div class="ans">
+        <label>(a) 残留 <input type="number" id="q2a" step="any" inputmode="decimal" placeholder="mg" /><span class="tail">mg</span></label>
+        <label>(b) 提前 <input type="number" id="q2b" step="any" inputmode="decimal" placeholder="h" /><span class="tail">小时</span></label>
+        <label>(c) 残留 <input type="number" id="q2c" step="any" inputmode="decimal" placeholder="mg" /><span class="tail">mg</span></label>
+      </div>
+      <div class="verdict" id="qz-q2v"></div>
+    </div>
+
+    <div class="quiz-q">
+      <h3>Q3　以下说法哪些符合本讲的双过程模型？（有 3 项正确）</h3>
+      <div class="opts">
+        <label><input type="checkbox" class="q3opt" value="1" /><span>在基本模型里，睡 8 小时后的 S 残余只由睡眠时长和入睡时的 S 决定，与钟点无关</span></label>
+        <label><input type="checkbox" class="q3opt" value="2" /><span>下午 2 点的困和凌晨 2 点的困，是同一个量（S）取不同数值的结果</span></label>
+        <label><input type="checkbox" class="q3opt" value="3" /><span>长期每天只睡 6 小时，S 会在每一晚线性叠加，永不收敛</span></label>
+        <label><input type="checkbox" class="q3opt" value="4" /><span>咖啡因通过拮抗腺苷受体让人暂时不困，但不会降低 S</span></label>
+        <label><input type="checkbox" class="q3opt" value="5" /><span>青春期相位后移、早课时间与夜间强光叠加，是青少年“晚睡早起”的结构性原因</span></label>
+      </div>
+      <div class="verdict" id="qz-q3v"></div>
+    </div>
+
+    <div class="qz-bar">
+      <button class="btn main" id="qz-submit" type="button">提交判分</button>
+      <button class="btn ghost" id="qz-reset" type="button">清空重做</button>
+      <span class="qz-score" id="qz-score">尚未提交</span>
+    </div>
+    <p class="note">提交后会在每题下方给出判定与关键推导；想重做就点“清空重做”。本页所有数字均由页面内的同一公式实时计算，仅作科普，不构成医疗建议。</p>
+  </div>
+</section>

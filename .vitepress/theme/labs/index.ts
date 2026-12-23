@@ -2,6 +2,9 @@
 import './lab-001.css'
 import html001 from './lab-001.html?raw'
 import { mountLab as mount001 } from './lab-001.js'
+import './lab-002.css'
+import html002 from './lab-002.html?raw'
+import { mountLab as mount002 } from './lab-002.js'
 
 export interface LabEntry {
   html: string
@@ -12,4 +15,5 @@ const noopMount = () => () => {}
 
 export const labs: Record<string, LabEntry> = {
   '001': { html: html001, mount: mount001 },
+  '002': { html: html002, mount: mount002 },
 }
