@@ -17,3 +17,4 @@ aside: false
 
 ## 配套交付
 - 2026-12-23：第 001 讲交互版网页 `认知拓展/第001讲-交互版.html`（单文件自包含、零外部依赖，浅/深色主题；含 4 个互动实验：策略实验台+四策略基准、KL 汇率计算器与双图表、Thompson 后验实验室、交互式检验题；所有模拟数字已用 Node 复算并在无头 Chrome 中验证交互）。
+- 2026-12-23：每日认知站上线 `https://zhangxiaobiao.github.io/recentdevelop/`（VitePress + GitHub Pages；左目录树/讲次页/交互实验室/学习路径/标签/学习日志；每日 `npm run publish` 自动推送，Actions 自动发布；09:45 巡查兜底）。站点源码在 `site/`。
