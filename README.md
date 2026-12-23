@@ -16,6 +16,8 @@ npm run validate    # catalog schema 校验 + 站内死链检查
 npm run publish     # ingest → catalog → 构建预检 → git commit/push（push 后 Actions 自动发布）
 ```
 
+> 网络环境拦截 `github.com` 的 git 协议时，`publish` 会自动改用 GitHub REST API 推送（`scripts/github-api.mjs`，使用 GCM 已存的凭据）；空仓库会先自动引导再全量推送。推送后本地 `main` 未能 `fetch` 不影响线上，脚本会提示。
+
 ## 目录结构
 
 ```

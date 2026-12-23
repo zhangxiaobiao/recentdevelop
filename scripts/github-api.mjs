@@ -95,6 +95,19 @@ export async function pushViaApi({ message }) {
     })
     .filter((e) => e.type === 'blob')
 
+  // 空仓库无法直接用 Git Data API 建 blob，先用 Contents API 引导一个提交
+  if (!parentSha) {
+    const readme = entries.find((e) => e.file === 'README.md') || entries[0]
+    const blob = git(['cat-file', 'blob', readme.sha], { encoding: 'buffer' })
+    await api('PUT', `/repos/${owner}/${repo}/contents/${readme.file.split('/').map(encodeURIComponent).join('/')}`, {
+      message: 'chore: bootstrap repository',
+      content: Buffer.from(blob.stdout).toString('base64'),
+    })
+    const ref = await api('GET', `/repos/${owner}/${repo}/git/ref/heads/main`)
+    parentSha = ref.object.sha
+    console.log('[api-push] 已用 Contents API 引导空仓库，继续全量推送')
+  }
+
   // 若远端已有提交且其 tree 与本地 HEAD 一致，跳过
   const localHead = git(['rev-parse', 'HEAD']).stdout.trim()
 
@@ -137,8 +150,8 @@ export async function pushViaApi({ message }) {
   console.log(`[api-push] 已推送 ${entries.length} 个文件 → ${owner}/${repo}@main（${newCommit.sha.slice(0, 7)}，本地 HEAD ${localHead.slice(0, 7)}）`)
 
   // 7) 让本地 main 对齐远端新提交（树相同，只换 commit 对象）
-  const fetch = git(['fetch', 'origin', 'main'], { stdio: 'inherit' })
-  if (fetch.status === 0) {
+  const fetched = git(['fetch', 'origin', 'main'], { stdio: 'inherit' })
+  if (fetched.status === 0) {
     git(['reset', '--soft', 'FETCH_HEAD'])
     git(['branch', '--set-upstream-to=origin/main', 'main'])
   } else {
