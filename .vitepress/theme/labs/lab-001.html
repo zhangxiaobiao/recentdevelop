@@ -1,248 +1,167 @@
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
 <button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
-<section class="sec" id="lab">
+<section class="sec" id="sec-curve">
   <div class="wrap">
-    <header class="shead reveal">
-      <span class="sno">01 · 实验一</span>
-      <h2>把贪心推到锁死</h2>
-      <p class="sdek">5 个臂，真实成功率各不相同，但策略不知道。每一轮只能拉一个臂，然后才知道这次成没成。先选“贪心”，点“走 10 轮”或“走 1000 轮”——看看预算最后花在了谁身上。</p>
-    </header>
-
-    <div class="card lab reveal">
-      <div class="lab-bar">
-        <div class="bar-row">
-          <div class="field">
-            <span class="fl">场景</span>
-            <div class="seg" id="segScen" role="group" aria-label="场景">
-              <button type="button" class="on" aria-pressed="true">梯度分明</button>
-              <button type="button" aria-pressed="false">两强接近</button>
-            </div>
-          </div>
-          <div class="field">
-            <span class="fl">策略</span>
-            <div class="seg" id="segAlgo" role="group" aria-label="策略">
-              <button type="button" class="on" aria-pressed="true"><i class="dot" style="background:var(--clay)"></i>贪心</button>
-              <button type="button" aria-pressed="false"><i class="dot" style="background:var(--amber)"></i>ε-greedy</button>
-              <button type="button" aria-pressed="false"><i class="dot" style="background:var(--blue)"></i>UCB1</button>
-              <button type="button" aria-pressed="false"><i class="dot" style="background:var(--jade)"></i>Thompson</button>
-            </div>
-          </div>
-        </div>
-        <p class="scen-desc" id="scenDesc"></p>
+    <span class="sno">01 · 利用率曲线实验台</span>
+    <h2>ρ 再挪 5%，延迟为什么翻一倍</h2>
+    <p class="sdek">单服务台 M/M/1，固定服务时间 E[S]。拖动 ρ 与 E[S]：平均排队等待 W<sub>q</sub> = E[S]·ρ/(1−ρ)，系统内并发 L = ρ/(1−ρ)，尾部概率 P(W<sub>q</sub> &gt; t) = ρ·e<sup>−(μ−λ)t</sup>。看琥珀色细线——那是服务时间本身，其余全是排队。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>利用率 ρ = λ/μ <b><span id="cv-rhoOut">0.80</span></b></label>
+        <input type="range" id="cv-rho" min="0.50" max="0.98" step="0.01" value="0.80" />
+        <div class="unit">从 0.50 到 0.98：越往右，空闲时间越少</div>
       </div>
-
-      <div class="lab-main">
-        <div>
-          <div class="chart-head"><h3>期望后悔 R(t)＝Σ（最优臂成功率 − 这一轮所选臂的成功率）</h3><span class="mono dim" id="labHover"></span></div>
-          <canvas id="labChart" aria-label="期望后悔随轮数变化图"></canvas>
-        </div>
-        <div class="lab-side">
-          <div class="stats">
-            <div class="stat"><span>已玩轮数 t</span><b id="stT">0</b></div>
-            <div class="stat"><span>期望后悔 R</span><b id="stR">0.0</b></div>
-            <div class="stat"><span>每轮平均后悔</span><b id="stA">0.000</b></div>
-            <div class="stat"><span>最优臂拉动占比</span><b id="stB">—</b></div>
-          </div>
-          <div class="btnrow">
-            <button class="btn" id="labStep1" type="button">走 1 轮</button>
-            <button class="btn" id="labStep10" type="button">走 10 轮</button>
-            <button class="btn" id="labStep100" type="button">走 100 轮</button>
-            <button class="btn primary" id="labRun" type="button">走 1000 轮</button>
-          </div>
-          <div class="btnrow small">
-            <button class="btn ghost" id="labReset" type="button">重置</button>
-            <button class="btn ghost" id="labSeed" type="button">换一组种子</button>
-            <span class="mono dim">种子 <span id="labSeedTxt">#20261223</span></span>
-          </div>
-        </div>
+      <div class="fld">
+        <label>平均服务时间 E[S] <b><span id="cv-esOut">10</span> ms</b></label>
+        <input type="range" id="cv-es" min="4" max="40" step="1" value="10" />
+        <div class="unit">服务的“底价”：E[S] 是延迟的最小可能值</div>
       </div>
-
-      <div class="arms" id="labArms"></div>
-      <p class="insight" id="labInsight">选一个策略，然后点「走 10 轮」或「走 1000 轮」。看看预算最后花在了谁身上。</p>
     </div>
-
-    <div class="card bench reveal">
-      <h3>四个策略，同一批种子：谁在为学习付钱？</h3>
-      <p class="bench-meta" id="benchMeta">200 次独立重复 × 每次 1000 轮，取平均期望后悔；种子固定，可复现。</p>
-      <div class="bars" id="benchBars"></div>
-      <p class="note" id="benchNote"></p>
+    <canvas id="cv-canvas" class="chart" aria-label="排队等待与利用率曲线"></canvas>
+    <div class="stats five">
+      <div class="stat j"><span>平均排队等待 W_q</span><b id="cv-wq">40.0 ms</b><em>相对服务时间放大 <span id="cv-wqm">4.0</span>×</em></div>
+      <div class="stat u"><span>平均响应时间 W</span><b id="cv-w">50.0 ms</b><em>W = W_q + E[S]</em></div>
+      <div class="stat a"><span>系统内平均请求 L</span><b id="cv-l">4.00</b><em>L = ρ/(1−ρ)</em></div>
+      <div class="stat c"><span>排队中平均 L_q</span><b id="cv-lq">3.20</b><em>L_q = ρ²/(1−ρ)</em></div>
+      <div class="stat"><span>P(W_q &gt; 100 ms)</span><b id="cv-tail">10.8%</b><em>均值之外，还有每 9 个 1 个</em></div>
     </div>
-
-    <p class="prose" style="margin-top:22px">注意一件容易被忽略的事：每个臂的样本量 n<sub>i</sub> 不是天定的，而是由你的策略自己决定的。你不再拥有无偏的数据——你拥有的是“被选择过的数据”。这就是探索—利用困境（exploration–exploitation dilemma）最干净的最小模型：多臂老虎机。</p>
+    <div class="hint"><i></i><span>该看哪条：绿线是排队等待随着 ρ 上升的形状。它在 0.8 之后明显抬头，0.9 之后近乎竖直——琥珀色水平线位置不动，说明变的全是排队，不是服务本身。</span></div>
   </div>
 </section>
-<section class="sec" id="kl">
+<section class="sec" id="sec-sim">
   <div class="wrap">
-    <header class="shead reveal">
-      <span class="sno">02 · 汇率</span>
-      <h2>对数里藏着一个汇率</h2>
-      <p class="sdek">Lai 与 Robbins（1985）证明：在平稳设定下，任何策略的后悔至少按 ln T 增长。更狠的是，那个常数可以被精确写出来。</p>
-    </header>
-
-    <div class="card reveal">
-      <p class="tag-k">Lai–Robbins 下界 · 单参数分布族（伯努利即是）</p>
-      <div class="math">lim inf<sub>T→∞</sub>　R<sub>T</sub> / ln T　≥　Σ<sub>i≠*</sub>　Δ<sub>i</sub> ⁄ KL(p<sub>i</sub> ‖ p*)<br>
-      <span style="font-size:.8em">KL(p ‖ q) = p·ln(p/q) + (1−p)·ln((1−p)/(1−q))</span></div>
-      <p class="prose" style="margin-top:14px">读法：<b>每多过一个数量级（ln T 加 1），要付的后悔 ≈ 间隔 Δ 除以它到最优臂的 KL 散度。</b>KL 就是信息与后悔之间的汇率——散度越大，说明越容易分辨，单位后悔越低。拨下面的滑块，让数字自己说话。</p>
-
-      <div class="calc">
-        <div class="calc-controls">
-          <div class="ctrl">
-            <div class="ctrl-top"><span>两臂间隔 Δ（最优 0.50 vs 次优 0.50−Δ）</span><b class="mono" id="klDeltaTxt">0.100</b></div>
-            <input id="klDelta" type="range" min="0.01" max="0.30" step="0.005" value="0.10" aria-label="两臂间隔">
-            <div class="scale"><span>0.01 几乎一样</span><span>0.30 天差地别</span></div>
-          </div>
-          <div class="ctrl">
-            <div class="ctrl-top"><span>实验轮数 T</span><b class="mono" id="klTTxt">10,000</b></div>
-            <input id="klT" type="range" min="0" max="100" step="1" value="50" aria-label="实验轮数">
-            <div class="scale"><span>10²</span><span>10⁶</span></div>
-          </div>
+    <span class="sno">02 · 50,000 次到达的模拟 vs 公式</span>
+    <h2>公式不是故事：跑一遍到底对不对</h2>
+    <p class="sdek">固定种子 20261223 的泊松到达（间隔 ~ Exp(λ)）与指数服务（~ Exp(μ)），E[S] = 10 ms，模拟 50,000 个请求。绿线是“截至第 n 个请求的平均响应时间 W 的滑动均值”，琥珀虚线是理论值 E[S]/(1−ρ) —— 两者会收敛到一起。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>利用率 ρ <b><span id="sim-rhoOut">0.80</span></b></label>
+        <input type="range" id="sim-rho" min="0.50" max="0.95" step="0.05" value="0.80" />
+        <div class="unit">同一个种子，只改 ρ，看模拟值追不追得上公式</div>
+      </div>
+      <div class="fld">
+        <label>本次模拟 <b>固定种子 · 50,000 次</b></label>
+        <div class="row" style="margin:2px 0 0">
+          <button class="btn main" id="sim-run" type="button">重新模拟</button>
+          <button class="btn ghost" id="sim-reset" type="button">重置</button>
         </div>
-        <div class="tiles">
-          <div class="tile"><span>KL(0.5−Δ ‖ 0.5)</span><b id="klK">0.0201</b><em id="klKsub"></em></div>
-          <div class="tile"><span>汇率系数 Δ / KL</span><b id="klC">4.97</b><em>每多一个 ln T 单位要付的后悔</em></div>
-          <div class="tile"><span>ln T</span><b id="klLn">9.21</b><em id="klLnSub">T = 10,000</em></div>
-          <div class="tile accent"><span>R_T ≈ (Δ / KL) · ln T</span><b id="klR">45.7</b><em id="klRsub"></em></div>
-        </div>
-        <p class="sentence" id="klSentence"></p>
       </div>
     </div>
-
-    <div class="grid g2" style="margin-top:18px">
-      <div class="card reveal">
-        <div class="chart-head"><h3>KL 随 Δ 的变化（双对数）</h3></div>
-        <div class="legend"><span><i style="background:var(--jade)"></i>KL(0.5−Δ ‖ 0.5)</span><span><i class="dash"></i>斜率 −2 参考线</span></div>
-        <canvas id="klChart" aria-label="KL 随间隔变化的双对数图"></canvas>
-        <p class="cap">一条斜率约 −2 的直线：差距减半 → KL 变为 1/4 → 区分两臂所需样本量 ×4（样本量 ∝ 1/KL）。小间隔是平方级的贵。</p>
-      </div>
-      <div class="card reveal">
-        <div class="chart-head"><h3>四种后悔量级，同一张坐标纸</h3></div>
-        <div class="legend">
-          <span><i style="background:var(--jade)"></i>5·ln T　指数便宜</span>
-          <span><i style="background:var(--blue)"></i>√(5T)　平滑最坏情形</span>
-          <span><i style="background:var(--amber)"></i>T<sup>2/3</sup>　非平稳（V<sub>T</sub> 常数）</span>
-          <span><i style="background:var(--clay)"></i>T　贪心锁死 / V<sub>T</sub> ∝ T</span>
-        </div>
-        <canvas id="regimeChart" aria-label="四种后悔量级对比图"></canvas>
-        <p class="cap">双对数坐标，量级示意（常数做了统一简化，不是精确界）。在 T = 10⁴ 处：ln 级别 ≈ 46，√ 级别 ≈ 224，T<sup>2/3</sup> ≈ 464，线性 = 10,000。</p>
-      </div>
+    <canvas id="sim-canvas" class="chart" aria-label="模拟平均响应时间收敛图"></canvas>
+    <div class="stats">
+      <div class="stat j"><span>模拟 W（均值）</span><b id="sim-empW">50.25 ms</b><em>公式 E[S]/(1−ρ) = <span id="sim-thW">50.00</span> ms</em></div>
+      <div class="stat a"><span>模拟 W_q（均值）</span><b id="sim-empWq">40.29 ms</b><em>公式 E[S]·ρ/(1−ρ) = <span id="sim-thWq">40.00</span> ms</em></div>
+      <div class="stat c"><span>模拟 P(W_q &gt; 100 ms)</span><b id="sim-tail">11.2%</b><em>公式 ρ·e<sup>−(μ−λ)·0.1</sup> = <span id="sim-tailTh">10.8%</span></em></div>
+      <div class="stat u"><span>利用率 ρ</span><b id="sim-outRho">0.80</b><em>λ = <span id="sim-outLam">80</span> /s，μ = 100 /s</em></div>
     </div>
-
-    <div class="callout reveal">
-      <span class="ck">跨学科联想</span>
-      同一个 KL 散度，在 LLM 训练里是交叉熵损失减熵，在 RLHF 里是相对参考模型的惩罚项，在变分推断里是 ELBO 的那一项。你早就见过它——这一页只是告诉你，它同时是<b>决策损失的计价单位</b>。
-    </div>
+    <div class="hint"><i></i><span>该看哪条：绿线前几百个请求抖动大，越往后越贴住琥珀虚线；把 ρ 拖到 0.95，线会变“抖得厉害、收敛更慢”——高利用率下要更长的观测窗口才能估准均值，而 P99 永远比均值难估。</span></div>
   </div>
 </section>
-<section class="sec" id="ts">
+<section class="sec" id="sec-little">
   <div class="wrap">
-    <header class="shead reveal">
-      <span class="sno">03 · 实验二</span>
-      <h2>后验实验室：10% 的探索税</h2>
-      <p class="sdek">Thompson 采样每轮只做一件事：从每个臂的 Beta(成功+1, 失败+1) 后验里各抽一个数，拉抽到更大的那个。等价于“按‘它是最好臂’的后验概率去选”。</p>
-    </header>
-
-    <div class="card reveal">
-      <div class="ts-grid">
-        <div>
-          <div class="chart-head"><h3>后验密度 Beta(成功+1, 失败+1)</h3></div>
-          <div class="legend"><span><i style="background:var(--jade)"></i>臂 A</span><span><i style="background:var(--amber)"></i>臂 B</span><span>虚线 = 最近一次抽样值 θ</span></div>
-          <canvas id="tsChart" aria-label="后验密度图"></canvas>
-          <p class="cap">横轴是这个臂的真实成功率 θ。曲线越窄，你越确定；两条曲线重叠越少，越容易分辨。真实值：A = 0.50，B = 0.40（实验中策略并不知道，这里只是为了方便观察）。</p>
-        </div>
-        <div class="ts-panel">
-          <div class="ts-prob">
-            <span class="pl">P(θ<sub>A</sub> &gt; θ<sub>B</sub>)　=　下一次 Thompson 采样选 A 的概率</span>
-            <b id="tsP">0.900</b>
-            <em id="tsTax">探索税（选 B）：10.0%</em>
-            <div class="pbar"><i id="tsPbar" style="width:90%"></i></div>
-          </div>
-          <div class="ts-counts" id="tsCounts"></div>
-          <div class="btnrow">
-            <span class="grp">拉 A：</span>
-            <button class="btn sm" id="tsAwin" type="button">成功</button>
-            <button class="btn sm" id="tsAlose" type="button">失败</button>
-            <span class="grp">拉 B：</span>
-            <button class="btn sm" id="tsBwin" type="button">成功</button>
-            <button class="btn sm" id="tsBlose" type="button">失败</button>
-          </div>
-          <div class="btnrow">
-            <button class="btn primary" id="tsAuto1" type="button">按 Thompson 自动抽 1 次</button>
-            <button class="btn" id="tsAuto20" type="button">自动 20 次</button>
-            <button class="btn ghost" id="tsReset" type="button">回到初始态</button>
-          </div>
-          <p class="insight" id="tsLast">初始态就是讲义里手算的那一步：A 一胜零负 → Beta(2,1)；B 两负 → Beta(1,3)。</p>
-        </div>
+    <span class="sno">03 · 利特尔法则计算器：并发与池子大小</span>
+    <h2>你的池子该开多大？L = λ × W</h2>
+    <p class="sdek">只要系统长期稳定，<code class="k">L = λ·W</code> 对任何到达分布都成立。它把“吞吐（λ）”“延迟（W）”“同时在途（L）”绑成一个三角形：知道两个，第三个就定死了。对 PHP-FPM 的 <code class="k">pm.max_children</code>、数据库连接池、Node 的并发上限，L 就是“同时被占住的 worker 数”。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>到达率 λ <b><span id="lt-lamOut">120</span> req/s</b></label>
+        <input type="range" id="lt-lam" min="10" max="500" step="10" value="120" />
+        <div class="unit">峰值流量比均值更值得代入</div>
+      </div>
+      <div class="fld">
+        <label>平均响应时间 W <b><span id="lt-wOut">50</span> ms</b></label>
+        <input type="range" id="lt-w" min="5" max="200" step="5" value="50" />
+        <div class="unit">是系统里的总时间，不是服务时间</div>
       </div>
     </div>
-
-    <p class="prose" style="margin-top:22px">为什么初始态值得停在 P = 0.900？因为这时即使 B 看起来很差，下一轮仍有 <b>10%</b> 的概率被抽中去“翻盘”。这就是 Thompson 采样内生的探索税：不用调 ε，样本越少、后验越宽、翻盘概率越大；证据越足，税自动降到接近零。试试连点“A 成功”五次，看这个数怎么掉。</p>
+    <canvas id="lt-canvas" class="chart" aria-label="在途请求数随到达率变化曲线"></canvas>
+    <div class="stats">
+      <div class="stat j"><span>在途平均请求数 L = λ·W</span><b id="lt-l">6.00</b><em>同时被占住的 worker</em></div>
+      <div class="stat a"><span>建议池子大小（留 20% 缝）</span><b id="lt-pool">8</b><em>⌈1.2 × L⌉，至少 ≥ L</em></div>
+      <div class="stat u"><span>每周新增并发（若 W 不变）</span><b id="lt-note">—</b><em>λ 每 +10%，L 同步 +10%</em></div>
+      <div class="stat c"><span>审批流程类比</span><b id="lt-wip">6 件</b><em>在办 = 每周产出 × 周期</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：蓝线随 λ 直线上升，斜率就是 W。斜率越陡（越慢的系统），同样涨一波流量，需要的 worker 越多。若把池子开到 L 的 1.2 倍仍不够，说明不是池子小，而是 W 被某个下游拖长了——回到 02 去算那个下游的 ρ。</span></div>
   </div>
 </section>
-<section class="sec" id="quiz">
+<section class="sec" id="sec-kingman">
   <div class="wrap">
-    <header class="shead reveal">
-      <span class="sno">04 · 检验</span>
-      <h2>三道闭式题</h2>
-      <p class="sdek">它们是具体、可回答、非开放的：算出来，或者把机制点出来。先自己写一遍，再点“检查”。</p>
-    </header>
+    <span class="sno">04 · 变异性乘数：Kingman 近似</span>
+    <h2>同样的 ρ，为什么“突发”比“均匀”慢一倍多</h2>
+    <p class="sdek">Kingman 近似把排队等待拆成三块：<code class="k">W_q ≈ ρ/(1−ρ) · (C_a² + C_s²)/2 · E[S]</code>。C_a² 是到达间隔的方差/均值²，C_s² 是服务时间的方差/均值²；泊松到达 + 指数服务时两者都是 1，就退回 M/M/1。拖动两个 C² 与 ρ，绿线是你当前的变异性组合，虚线是“标准泊松”对照组。</p>
+    <div class="ctl three">
+      <div class="fld">
+        <label>C_a² 到达变异性 <b><span id="kg-caOut">1.00</span></b></label>
+        <input type="range" id="kg-ca" min="0" max="4" step="0.25" value="1" />
+        <div class="unit">0=匀速到达，1=泊松，4=成批突发</div>
+      </div>
+      <div class="fld">
+        <label>C_s² 服务变异性 <b><span id="kg-csOut">1.00</span></b></label>
+        <input type="range" id="kg-cs" min="0" max="4" step="0.25" value="1" />
+        <div class="unit">0=每次一样快，1=指数，4=时快时慢</div>
+      </div>
+      <div class="fld">
+        <label>利用率 ρ <b><span id="kg-rhoOut">0.90</span></b></label>
+        <input type="range" id="kg-rho" min="0.50" max="0.95" step="0.05" value="0.90" />
+        <div class="unit">E[S] 固定 10 ms</div>
+      </div>
+    </div>
+    <canvas id="kg-canvas" class="chart" aria-label="不同变异性下排队等待随利用率变化曲线"></canvas>
+    <div class="stats">
+      <div class="stat"><span>标准 M/M/1 的 W_q</span><b id="kg-mm">90.0 ms</b><em>ρ/(1−ρ)·E[S]，乘数 1</em></div>
+      <div class="stat a"><span>变异性乘数 (C_a²+C_s²)/2</span><b id="kg-mult">1.00×</b><em>C² 之和的一半</em></div>
+      <div class="stat j"><span>Kingman 的 W_q</span><b id="kg-wq">90.0 ms</b><em>当前组合下</em></div>
+      <div class="stat c"><span>相对标准情形</span><b id="kg-ratio">1.0×</b><em>同样的 ρ 与 E[S]</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：实线是你的组合，虚线是 (1,1)。两条线的垂直距离就是“变异性”这笔冤枉钱：C_a²=4 时绿线在 0.9 处到 225 ms；而 C_a² = C_s² = 0 时乘数为 0、根本不排队（D/D/1）——把请求“整流”比买服务器便宜得多。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-quiz">
+  <div class="wrap">
+    <span class="sno">05 · 三道检验题</span>
+    <h2>亲手算一遍，再对答案</h2>
+    <p class="sdek">填完再点“提交判分”。数值题允许 ±2% 的误差；Q3 为多选。提交后才显示解析，别偷看。</p>
 
-    <!-- Q1 -->
-    <article class="card q reveal" id="q1">
-      <div class="qhead"><span class="qno">Q1</span><h3>算一算这条汇率</h3></div>
-      <p>最优臂 p* = 0.5，次优臂 p = 0.4。</p>
-      <div class="qrow"><label>(a) 用 KL(0.4 ‖ 0.5) ≈ 0.0201，估算 R<sub>T</sub> / ln T 的系数（保留一位小数）：<input class="num" id="q1a" type="number" step="0.1" inputmode="decimal" placeholder="4.?" aria-label="第一小问答案"></label></div>
-      <div class="qrow"><label>(b) 若间隔缩到 Δ = 0.05（p* 仍为 0.5），用 KL ≈ Δ² / (2p(1−p)) 估算：区分两臂所需样本量变为原来的几倍？<input class="num" id="q1b" type="number" step="0.1" inputmode="decimal" placeholder="?" aria-label="第二小问答案"></label></div>
-      <div class="qfoot"><button class="btn primary" id="q1check" type="button">检查</button><div class="fb" id="q1fb" aria-live="polite"></div></div>
-    </article>
+    <div class="quiz-q">
+      <h3>Q1　单服务台 M/M/1，E[S] = 20 ms。</h3>
+      <p>(a) λ = 40 /s 时，利用率 ρ = ？平均排队等待 W_q = ？ms　(b) 仍保持 λ = 40 /s，要求 W_q ≤ 40 ms，服务率 μ 至少 = ？/s　(c) 服务率不变，λ 从 40 增到 45 /s，W_q 变为 ？ms</p>
+      <div class="ans">
+        <label>(a) ρ = <input type="number" id="q1a" step="any" inputmode="decimal" placeholder="0.00" /></label>
+        <label>W_q = <input type="number" id="q1b" step="any" inputmode="decimal" placeholder="ms" /><span class="tail">ms</span></label>
+        <label>(b) μ = <input type="number" id="q1c" step="any" inputmode="decimal" placeholder="/s" /><span class="tail">/s</span></label>
+        <label>(c) W_q = <input type="number" id="q1d" step="any" inputmode="decimal" placeholder="ms" /><span class="tail">ms</span></label>
+      </div>
+      <div class="verdict" id="qz-q1v"></div>
+    </div>
 
-    <!-- Q2 -->
-    <article class="card q reveal" id="q2">
-      <div class="qhead"><span class="qno">Q2</span><h3>讲清 Gittins 与 UCB 的差别</h3></div>
-      <div class="qsub">
-        <p class="qs">(i) Gittins 的精确分解依赖哪两个设定？<em>多选</em></p>
-        <div class="chips" id="q2chips">
-          <button type="button" class="chip" data-ok="1" aria-pressed="false">无限期</button>
-          <button type="button" class="chip" data-ok="1" aria-pressed="false">几何折扣 β</button>
-          <button type="button" class="chip" aria-pressed="false">有限期、固定轮数</button>
-          <button type="button" class="chip" aria-pressed="false">奖励必须服从伯努利分布</button>
-          <button type="button" class="chip" aria-pressed="false">必须事先知道各臂的真实分布</button>
-        </div>
+    <div class="quiz-q">
+      <h3>Q2　某 API：到达 λ = 120 req/s，平均响应时间 W = 50 ms。</h3>
+      <p>(a) 用利特尔法则求系统内平均请求数 L = ？　(b) 若 ρ = 0.9、E[S] = 10 ms，M/M/1 下 W_q = ？ms　(c) 若到达成批突发 C_a² = 4、C_s² = 1，Kingman 近似下 W_q = ？ms</p>
+      <div class="ans">
+        <label>(a) L = <input type="number" id="q2a" step="any" inputmode="decimal" placeholder="个" /></label>
+        <label>(b) W_q = <input type="number" id="q2b" step="any" inputmode="decimal" placeholder="ms" /><span class="tail">ms</span></label>
+        <label>(c) W_q = <input type="number" id="q2c" step="any" inputmode="decimal" placeholder="ms" /><span class="tail">ms</span></label>
       </div>
-      <div class="qsub">
-        <p class="qs">(ii) 为什么 UCB1 在有限期也能做到 O(log T)，却只是近似，而 Gittins 是精确最优？</p>
-        <div class="opts" data-name="q2b">
-          <button type="button" class="opt" data-v="a" aria-pressed="false"><span class="ol">A</span><span>UCB1 需要事先知道各臂的间隔 Δ，Gittins 不需要</span></button>
-          <button type="button" class="opt" data-v="b" aria-pressed="false"><span class="ol">B</span><span>Gittins 在无限期折扣设定下给出逐个实例的精确最优；UCB1 给的是对一切实例一致成立的 O(log n) 上界，是有限期下的近似保证</span></button>
-          <button type="button" class="opt" data-v="c" aria-pressed="false"><span class="ol">C</span><span>UCB1 只能用于伯努利臂，Gittins 适用于任意奖励分布</span></button>
-          <button type="button" class="opt" data-v="d" aria-pressed="false"><span class="ol">D</span><span>因为 UCB1 使用随机化而 Gittins 是确定性策略</span></button>
-        </div>
-      </div>
-      <div class="qsub">
-        <p class="qs">(iii) 折扣因子 β 变小时，Gittins index 的行为向什么退化？</p>
-        <div class="opts" data-name="q2c">
-          <button type="button" class="opt" data-v="a" aria-pressed="false"><span class="ol">A</span><span>更看重眼前：行为向贪心退化</span></button>
-          <button type="button" class="opt" data-v="b" aria-pressed="false"><span class="ol">B</span><span>更偏向没试过的臂：向纯探索退化</span></button>
-          <button type="button" class="opt" data-v="c" aria-pressed="false"><span class="ol">C</span><span>指数不变，只是总收益按比例缩小</span></button>
-          <button type="button" class="opt" data-v="d" aria-pressed="false"><span class="ol">D</span><span>指数趋于无穷，所有臂轮流被拉</span></button>
-        </div>
-      </div>
-      <div class="qfoot"><button class="btn primary" id="q2check" type="button">检查 Q2</button><div class="fb" id="q2fb" aria-live="polite"></div></div>
-    </article>
+      <div class="verdict" id="qz-q2v"></div>
+    </div>
 
-    <!-- Q3 -->
-    <article class="card q reveal" id="q3">
-      <div class="qhead"><span class="qno">Q3</span><h3>用本讲的术语做诊断</h3></div>
-      <p>某团队对 5 个广告位变体用 UCB1 跑 30 天，reward = 当日成交额。前 7 天还算分散，第 8 天后流量几乎全给了变体 A，30 天后该渠道留存显著下降。下面哪些是正确的诊断或原因？<em style="font-style:normal;color:var(--ink-3);font-size:13px">多选</em></p>
-      <div class="chips" id="q3opts">
-        <button type="button" class="chip" aria-pressed="false"><span class="oi">1</span><span>reward 选了代理指标（成交额）而不是最终目标（留存）：算法会忠实钻开指标与目标之间的缝。</span></button>
-        <button type="button" class="chip" aria-pressed="false"><span class="oi">2</span><span>玩家会适应、季节会变，奖励分布非平稳：V<sub>T</sub> 不为零，UCB1 用 ln t 累积的乐观奖励对过时数据失去校准。</span></button>
-        <button type="button" class="chip" aria-pressed="false"><span class="oi">3</span><span>第 8 天后流量集中本身不说明算法出错：在错误的指标下，集中恰是 UCB1 忠实优化成交额的表现，病根在指标。</span></button>
-        <button type="button" class="chip" aria-pressed="false"><span class="oi">4</span><span>UCB1 的探索项随拉动次数 n<sub>i</sub> 增大而增大，所以流量容易被某一条臂吸走。</span></button>
-        <button type="button" class="chip" aria-pressed="false"><span class="oi">5</span><span>把 30 天延长到 300 天就能消除偏差，因为后悔只有 O(log T)。</span></button>
-        <button type="button" class="chip" aria-pressed="false"><span class="oi">6</span><span>这是 KL 散度不对称造成的方向性偏差，把臂的编号顺序对调即可修正。</span></button>
+    <div class="quiz-q">
+      <h3>Q3　某次压测报告写道：“CPU 利用率 65%，系统健康”；但上线后高峰期 P99 延迟显著升高。以下哪些是可能的原因？（选出所有正确的，共 3 项）</h3>
+      <div class="opts">
+        <label><input type="checkbox" class="q3opt" value="1" /><span>① 瓶颈不在 CPU（在 I/O、锁或数据库连接池），CPU 65% 不代表系统没排队</span></label>
+        <label><input type="checkbox" class="q3opt" value="2" /><span>② 压测工具是闭环的、只统计响应的服务时间而漏掉排队等待（协调遗漏）</span></label>
+        <label><input type="checkbox" class="q3opt" value="3" /><span>③ 线上到达成批突发，C_a² 远大于 1，而 ρ 与平均延迟无法预测尾部</span></label>
+        <label><input type="checkbox" class="q3opt" value="4" /><span>④ 利特尔法则不适用于分布式系统</span></label>
+        <label><input type="checkbox" class="q3opt" value="5" /><span>⑤ 利用率只要低于 90% 就不会产生排队</span></label>
       </div>
-      <div class="qfoot"><button class="btn primary" id="q3check" type="button">检查 Q3</button><div class="fb" id="q3fb" aria-live="polite"></div></div>
-    </article>
+      <div class="verdict" id="qz-q3v"></div>
+    </div>
+
+    <div class="qz-bar">
+      <button class="btn main" id="qz-submit" type="button">提交判分</button>
+      <button class="btn ghost" id="qz-reset" type="button">清空重做</button>
+      <span class="qz-score" id="qz-score">尚未提交</span>
+    </div>
+    <p class="note">提交后会在每题下方给出判定与关键推导；想重做就点“清空重做”。</p>
   </div>
 </section>
