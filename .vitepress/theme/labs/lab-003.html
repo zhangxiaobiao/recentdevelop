@@ -1,0 +1,183 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="sec-pricing">
+  <div class="wrap">
+    <span class="sno">01 · 等待的定价器：等还是不等，比大小</span>
+    <h2>把"等 15 分钟给双份"写成一道不等式</h2>
+    <p class="sdek">双曲折现 <code class="k">V(D) = B/(1+k·D)</code>，再按"承诺会不会兑现"的可信度 <code class="k">p</code> 打折：等待的期望现值 <code class="k">EV = p·B/(1+k·D)</code>。判据：<code class="k">EV &gt; A</code> 就等，否则立刻吃；等价于 <code class="k">p &gt; p* = A·(1+k·D)/B</code>。可等待的最长延迟 <code class="k">D* = (p·B/A − 1)/k</code>。</p>
+    <div class="ctl three">
+      <div class="fld">
+        <label>眼前奖励 A <b><span id="pd-aOut">1.0</span></b></label>
+        <input type="range" id="pd-a" min="0.5" max="2" step="0.1" value="1" />
+        <div class="unit">立刻拿到的那一份</div>
+      </div>
+      <div class="fld">
+        <label>等待奖励 B <b><span id="pd-bOut">2.0</span></b></label>
+        <input type="range" id="pd-b" min="1" max="4" step="0.2" value="2" />
+        <div class="unit">等 D 分钟后拿到的那一份</div>
+      </div>
+      <div class="fld">
+        <label>折现率 k <b><span id="pd-kOut">0.050</span></b></label>
+        <input type="range" id="pd-k" min="0.005" max="0.15" step="0.005" value="0.05" />
+        <div class="unit">每分钟；越"急"越大</div>
+      </div>
+      <div class="fld">
+        <label>延迟 D <b><span id="pd-dOut">15</span> 分钟</b></label>
+        <input type="range" id="pd-d" min="0" max="30" step="1" value="15" />
+        <div class="unit">要等多久</div>
+      </div>
+      <div class="fld">
+        <label>可信度 p <b><span id="pd-pOut">0.90</span></b></label>
+        <input type="range" id="pd-p" min="0" max="1" step="0.01" value="0.90" />
+        <div class="unit">你估"对方会兑现"的概率</div>
+      </div>
+    </div>
+    <canvas id="pd-canvas" class="chart" aria-label="等待现值随延迟下降，与眼前奖励比较"></canvas>
+    <div class="stats">
+      <div class="stat a"><span>当前 D 的最低可信度 p*</span><b id="pd-pstar">0.875</b><em>= A·(1+kD) / B</em></div>
+      <div class="stat j"><span>等待的期望现值 EV</span><b id="pd-ev">1.029</b><em>= p·B / (1+kD)</em></div>
+      <div class="stat u"><span>可等待的最长延迟 D*</span><b id="pd-dmax">16.0 min</b><em>= (p·B/A − 1) / k</em></div>
+      <div class="stat c"><span>按判据</span><b id="pd-verdict">愿意等</b><em id="pd-margin">EV − A = +0.029</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：绿线是"等"的现值，琥珀虚线是眼前奖励 A，交点就是等待上限 D*；浅绿虚线是"承诺 100% 可信"时的上限。默认参数（A=1、B=2、k=0.05/分、D=15）下 p* = 0.875——把 p 从 0.90 拖到 0.80，EV 就从 1.029 掉到 0.914，孩子从"愿意等"变成"立刻吃"；D 拖到 20 分钟，p* 正好 = 1，超过 20 分钟 EV 对任何 p 都低于 A。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-shape">
+  <div class="wrap">
+    <span class="sno">02 · 双曲 vs 指数：形状不同，结论不同</span>
+    <h2>为什么"等一会儿"在双曲下成立、在指数下很难成立</h2>
+    <p class="sdek">A = 1、D = 15 分钟、p = 1。绿线：双曲折现 <code class="k">B/(1+k·D)</code>；琥珀虚线：指数折现 <code class="k">B·e^(−k·D)</code>（用同一个 k 作瞬时折现率）；蓝虚线：眼前奖励 A = 1。拖 k 与 B，再看下方"提前计划 vs 到点当下"的偏好反转检验。</p>
+    <div class="ctl three">
+      <div class="fld">
+        <label>折现率 k（双曲 k = 指数 r）<b><span id="hx-kOut">0.050</span></b></label>
+        <input type="range" id="hx-k" min="0.01" max="0.15" step="0.005" value="0.05" />
+        <div class="unit">每分钟</div>
+      </div>
+      <div class="fld">
+        <label>等待奖励 B <b><span id="hx-bOut">2.0</span></b></label>
+        <input type="range" id="hx-b" min="1.2" max="3" step="0.1" value="2" />
+        <div class="unit">眼前奖励固定 A = 1</div>
+      </div>
+      <div class="fld">
+        <label>提前多久做计划 Δ <b><span id="hx-dOut">10</span> 分钟</b></label>
+        <input type="range" id="hx-d" min="0" max="15" step="1" value="10" />
+        <div class="unit">用来检验"计划—行动"是否一致</div>
+      </div>
+    </div>
+    <canvas id="hx-canvas" class="chart" aria-label="双曲折现与指数折现随延迟的曲线对比"></canvas>
+    <div class="stats">
+      <div class="stat j"><span>双曲：可等的最长延迟</span><b id="hx-dh">20.0 min</b><em>(B/A − 1) / k</em></div>
+      <div class="stat a"><span>指数：可等的最长延迟</span><b id="hx-de">13.9 min</b><em>ln(B/A) / k</em></div>
+      <div class="stat j"><span>D=15 时双曲现值</span><b id="hx-vh">1.143</b><em>p = 1</em></div>
+      <div class="stat a"><span>D=15 时指数现值</span><b id="hx-ve">0.945</b><em>p = 1</em></div>
+    </div>
+    <div class="box" id="hx-rev"></div>
+    <div class="hint"><i></i><span>该看哪条：两条线在 D=0 处都等于 B，但双曲降得慢、指数降得快，与 A=1 的交点就不同（默认 20.0 对 13.9 分钟）。把 k 拖到 0.10：双曲上限 10 分钟、指数 6.9 分钟，绿线在 D=15 已经低于 A，此时"计划选等、到点选现在"的反转就会出现。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-trust">
+  <div class="wrap">
+    <span class="sno">03 · 可信度 p 被环境一点点改写</span>
+    <h2>攒 4 次兑现才越过阈值，1 次失信就掉回来</h2>
+    <p class="sdek">固定 A = 1、B = 2、k = 0.05/分钟，阈值 <code class="k">p* = (1+0.05·D)/2</code>（D 默认 15 分钟时是 0.875）。信念更新规则：<code class="k">p ← p + α·(结果 − p)</code>，兑现记结果 = 1，失信记 0。从 p = 0.50 出发，点按钮看 p 怎么走。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>学习率 α <b><span id="tr-aOut">0.30</span></b></label>
+        <input type="range" id="tr-a" min="0.05" max="0.6" step="0.05" value="0.3" />
+        <div class="unit">一次经历能把信念拉多少</div>
+      </div>
+      <div class="fld">
+        <label>延迟 D（决定阈值 p*）<b><span id="tr-dOut">15</span> 分钟</b></label>
+        <input type="range" id="tr-d" min="0" max="30" step="1" value="15" />
+        <div class="unit">D 越长，需要的可信度越高</div>
+      </div>
+    </div>
+    <canvas id="tr-canvas" class="chart" aria-label="可信度信念随兑现与失信经历的变化路径"></canvas>
+    <div class="stats">
+      <div class="stat j"><span>当前信念 p</span><b id="tr-p">0.500</b><em>从 0.50 出发</em></div>
+      <div class="stat a"><span>阈值 p*</span><b id="tr-pstar">0.875</b><em>A·(1+kD)/B</em></div>
+      <div class="stat u"><span>与阈值的差 p − p*</span><b id="tr-gap">−0.375</b><em>≥ 0 才愿意等</em></div>
+      <div class="stat c"><span>按判据</span><b id="tr-verdict">立刻吃</b><em id="tr-steps">已观察 0 次</em></div>
+    </div>
+    <div class="row">
+      <button class="btn main" id="tr-keep" type="button">兑现一次（结果 = 1）</button>
+      <button class="btn" id="tr-break" type="button">失信一次（结果 = 0）</button>
+      <button class="btn ghost" id="tr-reset" type="button">重置</button>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：绿线是 p 的路径，琥珀虚线是阈值 p*。连续点 4 次"兑现"：0.500 → 0.650 → 0.755 → 0.829 → 0.880，第 4 次才越过 0.875；这时再点 1 次"失信"，p 一步掉到 0.616。孩子愿不愿意等，取决于这条线在阈值哪一边——取决于环境，而不是标签。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-ceiling">
+  <div class="wrap">
+    <span class="sno">04 · 可信度 × 折现率：等待上限的族谱</span>
+    <h2>同样"想要双份"，p 低的人等不了几分钟</h2>
+    <p class="sdek">等待上限 <code class="k">D* = (p·B/A − 1) / k</code>（p·B/A ≤ 1 时记为 0：无论多快都不值）。横轴是折现率 k（每分钟），纵轴是可等的最长延迟（分钟）；三条线分别对应 p = 1.0（绿）、p = 0.8（琥珀）、p = 0.6（陶土）。拖 B/A 看三条线怎么散开。</p>
+    <div class="ctl one">
+      <div class="fld">
+        <label>奖励比例 B / A <b><span id="dl-rOut">2.0</span></b></label>
+        <input type="range" id="dl-r" min="1.2" max="4" step="0.1" value="2" />
+        <div class="unit">"双份"就是 2.0；比例越大，等待越值钱</div>
+      </div>
+    </div>
+    <canvas id="dl-canvas" class="chart" aria-label="不同可信度下等待上限随折现率的变化"></canvas>
+    <div class="stats">
+      <div class="stat j"><span>k=0.05 时，p=1.0 的上限</span><b id="dl-d1">20.0 min</b><em>(1.0·r − 1) / 0.05</em></div>
+      <div class="stat a"><span>k=0.05 时，p=0.8 的上限</span><b id="dl-d8">12.0 min</b><em>(0.8·r − 1) / 0.05</em></div>
+      <div class="stat c"><span>k=0.05 时，p=0.6 的上限</span><b id="dl-d6">4.0 min</b><em>(0.6·r − 1) / 0.05</em></div>
+      <div class="stat u"><span>低于这个 p 就永不等</span><b id="dl-pmin">0.50</b><em>= A / B</em></div>
+    </div>
+    <div class="hint"><i></i><span>该看哪条：三条线在同一个 k 处的纵向距离，就是"可信度"值多少钱。默认 r = 2、k = 0.05：p 从 1.0 掉到 0.8，上限从 20 分钟缩到 12 分钟；掉到 0.6 只剩 4 分钟；低于 0.50 时，等待的期望收益连眼前那份都抵不上。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-quiz">
+  <div class="wrap">
+    <span class="sno">05 · 三道检验题</span>
+    <h2>亲手算一遍，再对答案</h2>
+    <p class="sdek">填完再点"提交判分"。数值题允许 ±2% 误差；Q1(c) 要选一个判断；Q3 为多选（选出全部正确项）。提交后才显示解析。</p>
+
+    <div class="quiz-q">
+      <h3>Q1　"现在 1 份，或等 D 分钟后 2 份"，双曲折现 V = B/(1+k·D)，k = 0.05 / 分钟，可信度记为 p。</h3>
+      <p>(a) D = 15 分钟时最低可信度 p* = ？　(b) 超过多少分钟后"无论多可信都不值得等"？　(c) D = 10 分钟、p = 0.8 时等待的期望现值 = ？按判据他会怎么选？</p>
+      <div class="ans">
+        <label>(a) p* = <input type="number" id="q1a" step="any" inputmode="decimal" placeholder="0.000" /></label>
+        <label>(b) <input type="number" id="q1b" step="any" inputmode="decimal" placeholder="分钟" /><span class="tail">分钟</span></label>
+        <label>(c) EV = <input type="number" id="q1c" step="any" inputmode="decimal" placeholder="0.000" /></label>
+        <span class="pick">
+          <label><input type="radio" class="q1v" name="q1v" value="wait" />愿意等</label>
+          <label><input type="radio" class="q1v" name="q1v" value="now" />立刻吃</label>
+        </span>
+      </div>
+      <div class="verdict" id="qz-q1v"></div>
+    </div>
+
+    <div class="quiz-q">
+      <h3>Q2　A = 1、B = 2、D = 15 分钟、p = 1；双曲 k = 0.05 / 分钟，指数 r = 0.05 / 分钟。</h3>
+      <p>(a) 双曲模型下"等"的现值 = ？　(b) 指数模型下"等"的现值 = ？　(c) 指数模型下 D 小于多少分钟才值得等？</p>
+      <div class="ans">
+        <label>(a) <input type="number" id="q2a" step="any" inputmode="decimal" placeholder="1.000" /></label>
+        <label>(b) <input type="number" id="q2b" step="any" inputmode="decimal" placeholder="0.000" /></label>
+        <label>(c) D &lt; <input type="number" id="q2c" step="any" inputmode="decimal" placeholder="分钟" /><span class="tail">分钟</span></label>
+      </div>
+      <div class="verdict" id="qz-q2v"></div>
+    </div>
+
+    <div class="quiz-q">
+      <h3>Q3　以下说法哪些有本讲引用证据的支持？（有 3 项正确）</h3>
+      <div class="opts">
+        <label><input type="checkbox" class="q3opt" value="1" /><span>Kidd 等（2013）中，"不可靠组"孩子平均等待约 3 分钟、"可靠组"约 12 分钟，差异与"等待是对可信度的定价"这一解释一致</span></label>
+        <label><input type="checkbox" class="q3opt" value="2" /><span>Watts 等（2018）发现，复现中的预测力主要来自那些等满 15 分钟的孩子</span></label>
+        <label><input type="checkbox" class="q3opt" value="3" /><span>Watts 等（2018）加入家庭背景、早期认知能力与家庭环境控制后，关联缩小约三分之二</span></label>
+        <label><input type="checkbox" class="q3opt" value="4" /><span>双曲折现意味着，同一个人提前计划时选"等"、到点却选"现在"，可以是自洽的结果，除非有承诺装置</span></label>
+        <label><input type="checkbox" class="q3opt" value="5" /><span>Duckworth 等（2013）在 966 名学龄前儿童中发现，延迟时间与家长/看护人评定的自控力无关</span></label>
+      </div>
+      <div class="verdict" id="qz-q3v"></div>
+    </div>
+
+    <div class="qz-bar">
+      <button class="btn main" id="qz-submit" type="button">提交判分</button>
+      <button class="btn ghost" id="qz-reset" type="button">清空重做</button>
+      <span class="qz-score" id="qz-score">尚未提交</span>
+    </div>
+    <p class="note">提交后会在每题下方给出判定与关键推导；想重做就点"清空重做"。本页所有数字均由页面内的同一公式实时计算，仅作科普，不构成对儿童发展、教育或医疗的诊断建议。</p>
+  </div>
+</section>
