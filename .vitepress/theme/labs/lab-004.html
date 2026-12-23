@@ -1,0 +1,164 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="dd-recovery">
+  <div class="wrap">
+    <span class="sno">01 · 回撤与回本：跌多少，就得涨更多</span>
+    <h2>回本涨幅 <code class="k">r = d / (1 − d)</code></h2>
+    <p class="sdek">从高点跌掉 <code class="k">d</code>，现值只剩高点的 <code class="k">1 − d</code>；要涨回原价，需要从"变小了的本金"出发，涨 <code class="k">r = d/(1−d)</code>。按之后的年化涨幅 ρ 估算，回本还要 <code class="k">t = ln(1/(1−d)) / ln(1+ρ)</code> 年。曲线越往右越陡——回撤越深，修复越贵。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>最大回撤 d <b><span id="dd-dOut">40</span>%</b></label>
+        <input type="range" id="dd-d" min="5" max="80" step="1" value="40" />
+        <div class="unit">从历史最高点跌到最低点的幅度</div>
+      </div>
+      <div class="fld">
+        <label>回本后的年化涨幅 ρ <b><span id="dd-rhoOut">10</span>%</b></label>
+        <input type="range" id="dd-rho" min="2" max="20" step="1" value="10" />
+        <div class="unit">只用于估算回本时间，不含途中波动</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat c"><span>回撤 d</span><b id="dd-s1">40.0%</b><em>高点 → 低点</em></div>
+      <div class="stat j"><span>回本所需涨幅 r</span><b id="dd-s2">66.7%</b><em>d/(1−d)</em></div>
+      <div class="stat a"><span>按当前年化回本</span><b id="dd-s3">5.4 年</b><em>ln(1/(1−d))/ln(1+ρ)</em></div>
+      <div class="stat u"><span>现值只剩前高的</span><b id="dd-s4">60.0%</b><em>1 − d</em></div>
+    </div>
+    <canvas class="chart" id="dd-canvas"></canvas>
+    <div class="hint"><i></i><span>看两条线：虚线是对角线（如果"跌多少涨多少"就能回本），实线才是真实要求的涨幅 r(d)。两条线之间的张口，就是回撤的不对称成本；拖动 d 看圆点沿曲线移动。</span></div>
+  </div>
+</section>
+<section class="sec" id="sec-vd-drag">
+  <div class="wrap">
+    <span class="sno">02 · 波动拖累实验台</span>
+    <h2>几何收益 <code class="k">g ≈ μ − σ²/2</code>：波动对复利收的税</h2>
+    <p class="sdek">把算术年化收益 μ 固定，把波动 σ 拉大：方差翻倍，拖累翻倍，复利按 <code class="k">σ²/2</code> 直接扣掉。图中水平虚线是"没有波动"时的 μ；曲线是能拿去复利的几何收益 g(σ)；竖着的红色段落就是被波动吃掉的部分。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>算术年化收益 μ <b><span id="vd-muOut">10.0</span>%</b></label>
+        <input type="range" id="vd-mu" min="2" max="20" step="0.5" value="10" />
+        <div class="unit">每期收益的算术平均</div>
+      </div>
+      <div class="fld">
+        <label>年化波动 σ <b><span id="vd-sigOut">20</span>%</b></label>
+        <input type="range" id="vd-sig" min="2" max="40" step="1" value="20" />
+        <div class="unit">收益率的标准差</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat c"><span>波动拖累 σ²/2</span><b id="vd-drag">2.0 个点</b><em>算术 → 几何的缺口</em></div>
+      <div class="stat j"><span>近似几何收益 g</span><b id="vd-g">8.00%</b><em>μ − σ²/2</em></div>
+      <div class="stat a"><span>30 年终值（几何）</span><b id="vd-w">10.06 倍</b><em>(1+g)³⁰</em></div>
+      <div class="stat u"><span>无波动时的 30 年终值</span><b id="vd-w0">17.45 倍</b><em>(1+μ)³⁰</em></div>
+    </div>
+    <canvas class="chart" id="vd-canvas"></canvas>
+    <div class="box"><b>精确验证一个小例子：</b>单期收益一半概率 +30%、一半概率 −10%。μ = 10%，σ² = 0.2² = 4%，σ²/2 = 2% → 近似 g = 8.00%；精确值 <span class="k">√(1.3 × 0.9) − 1 = √1.17 − 1 = 8.17%</span>。近似只差 0.17 个百分点——波动越大、单期跳动越猛，近似误差越大，此时应直接用对数收益。</div>
+  </div>
+</section>
+<section class="sec" id="mc-paths">
+  <div class="wrap">
+    <span class="sno">03 · 20 年后的你，更像均值还是更像中位数？</span>
+    <h2>10,000 条路径：均值几乎不动，中位数和回撤差很多</h2>
+    <p class="sdek">设定一条"对数漂移 6%/年、期限 20 年、月度步长"的几何布朗运动，跑 10,000 条路径。每个波动值用固定种子（<code class="k">20261223 + σ×100</code>），默认结果与讲义里那张表一致；换 σ 可复算，点按钮可另抽一组随机数看看分布抖动有多大。直方图横轴是终值倍数（对数刻度），两条竖线分别是均值与中位数。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>年化波动 σ <b><span id="mc-sigOut">20</span>%</b></label>
+        <input type="range" id="mc-sig" min="10" max="30" step="1" value="20" />
+        <div class="unit">10% / 20% / 30% 与讲义表格对应</div>
+      </div>
+      <div class="fld">
+        <label>随机种子</label>
+        <div class="row" style="margin-top:2px">
+          <button class="btn main" id="mc-run" type="button">换一组随机数</button>
+          <button class="btn ghost" id="mc-reset" type="button">回到默认种子</button>
+        </div>
+        <div class="unit" id="mc-seedNote">当前：默认种子（与讲义一致）</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat u"><span>终值均值</span><b id="mc-mean">3.30 倍</b><em>被右尾拉高</em></div>
+      <div class="stat j"><span>终值中位数</span><b id="mc-med">2.20 倍</b><em>典型的"那一条"</em></div>
+      <div class="stat c"><span>平均最大回撤</span><b id="mc-mdd">52.2%</b><em>路径上的最深坑</em></div>
+      <div class="stat a"><span>平均水下时间</span><b id="mc-under">88.6%</b><em>低于前高的月份占比</em></div>
+    </div>
+    <canvas class="chart" id="mc-canvas"></canvas>
+    <div class="box" id="mc-extra">5% 分位 0.50 倍 · 95% 分位 9.77 倍 · 理论均值 e^1.2 = 3.32 倍。均值几乎不随 σ 变，但中位数一路被压低、回撤一路加深。</div>
+    <div class="hint"><i></i><span>看直方图的重心：头部在左边、尾巴拖得很长。均值（红）被右尾拽着走，中位数（绿）才是"一半人比它好、一半人比它差"的分界线。把 σ 从 10% 拖到 30%，中位线明显左移，而均值线几乎不动。</span></div>
+  </div>
+</section>
+<section class="sec" id="lv-parabola">
+  <div class="wrap">
+    <span class="sno">04 · 杠杆是一根抛物线</span>
+    <h2><code class="k">g(L) = L·a − L²σ²/2</code>：最优 <code class="k">L* = a/σ²</code>，到 <code class="k">2L*</code> 归零</h2>
+    <p class="sdek">设资产年化算术漂移 a、年化波动 σ，加 L 倍杠杆（无融资成本、连续调仓、收益独立同分布）。把组合对数增长写成 L 的二次函数：L 从 0 加到最优点，几何收益上升；过了最优点开始掉头；加到两倍最优点，长期复利正好归零，再往上就是负增长。</p>
+    <div class="ctl three">
+      <div class="fld">
+        <label>算术漂移 a <b><span id="lv-aOut">8.0</span>%</b></label>
+        <input type="range" id="lv-a" min="2" max="15" step="0.5" value="8" />
+        <div class="unit">不加杠杆时的期望收益</div>
+      </div>
+      <div class="fld">
+        <label>年化波动 σ <b><span id="lv-sigOut">20</span>%</b></label>
+        <input type="range" id="lv-sig" min="10" max="40" step="1" value="20" />
+        <div class="unit">杠杆会把波动也放大 L 倍</div>
+      </div>
+      <div class="fld">
+        <label>杠杆 L <b><span id="lv-lOut">1.0</span>×</b></label>
+        <input type="range" id="lv-l" min="0" max="5" step="0.1" value="1" />
+        <div class="unit">当前选的倍数</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat j"><span>最优杠杆 L*</span><b id="lv-lstar">2.00×</b><em>a / σ²</em></div>
+      <div class="stat u"><span>当前杠杆的几何增长</span><b id="lv-gl">6.00%</b><em>g(L)</em></div>
+      <div class="stat a"><span>抛物线顶点 g(L*)</span><b id="lv-gstar">8.00%</b><em>a²/(2σ²)</em></div>
+      <div class="stat c"><span>归零杠杆 2L*</span><b id="lv-zero">4.00×</b><em>g(L)=0</em></div>
+    </div>
+    <canvas class="chart" id="lv-canvas"></canvas>
+    <div class="box" id="lv-half">半凯利 L*/2 = 1.00×：g = 0.75 × 顶点 = 6.00% —— 只牺牲 25% 的增长，换取风险（波动与回撤）大幅下降。</div>
+    <div class="hint"><i></i><span>看圆点所在的抛物线：L=1 在顶点左边；L=2 正好在顶点；L=3 又回到和 L=1 一样高；L=4 掉到 0 轴。现实里还要扣融资利息、追保和强平，实际归零点比 2L* 更早。</span></div>
+  </div>
+</section>
+<section class="sec" id="qz-quiz">
+  <div class="wrap">
+    <span class="sno">05 · 三道自测：把公式用一遍</span>
+    <h2>输入你的答案，立刻判分</h2>
+    <p class="sdek">三题都来自讲义，答案唯一。允许合理四舍五入（见每题容差）。答完看解析；答对 2 题及以上，下一讲会抬一档。</p>
+
+    <div class="quiz-q" id="qz-q1">
+      <h3>第 1 题 · 回撤与回本</h3>
+      <p>某资产从 100 跌到 64。</p>
+      <div class="ans">
+        <label>（a）回撤 = <input type="number" id="qz-1a" step="any" placeholder="如 25" /> <span class="tail">%</span></label>
+        <label>（b）回到 100 需上涨 = <input type="number" id="qz-1b" step="any" placeholder="如 25" /> <span class="tail">%（保留两位小数）</span></label>
+      </div>
+      <div class="verdict" id="qz-v1"></div>
+    </div>
+
+    <div class="quiz-q" id="qz-q2">
+      <h3>第 2 题 · 算术平均骗人</h3>
+      <p>某策略第 1 年 +60%，第 2 年 −40%。</p>
+      <div class="ans">
+        <label>（a）两年累计收益率 = <input type="number" id="qz-2a" step="any" placeholder="如 5.00" /> <span class="tail">%（带正负号）</span></label>
+        <label>（b）年化几何收益率 = <input type="number" id="qz-2b" step="any" placeholder="如 5.00" /> <span class="tail">%（两位小数）</span></label>
+      </div>
+      <div class="verdict" id="qz-v2"></div>
+    </div>
+
+    <div class="quiz-q" id="qz-q3">
+      <h3>第 3 题 · 波动拖累</h3>
+      <p>按连续近似 <code class="k">g ≈ μ − σ²/2</code>：某资产年化算术收益 12%、年化波动 24%。</p>
+      <div class="ans">
+        <label>（a）波动拖累 = <input type="number" id="qz-3a" step="any" placeholder="如 1.5" /> <span class="tail">个百分点</span></label>
+        <label>（b）几何年化收益 ≈ <input type="number" id="qz-3b" step="any" placeholder="如 15.0" /> <span class="tail">%（保留两位小数）</span></label>
+      </div>
+      <div class="verdict" id="qz-v3"></div>
+    </div>
+
+    <div class="qz-bar">
+      <button class="btn main" id="qz-submit" type="button">提交判分</button>
+      <button class="btn ghost" id="qz-reset" type="button">重做</button>
+      <span class="qz-score" id="qz-score">尚未提交</span>
+    </div>
+    <p class="note">提示：第 1 题先算 64/100 = 0.64；第 2 题累计是 1.6 × 0.6；第 3 题先平方再除以 2。</p>
+  </div>
+</section>

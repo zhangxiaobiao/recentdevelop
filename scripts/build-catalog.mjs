@@ -34,6 +34,7 @@ const TRACK_SLUGS = {
   城市与通勤: 'city-commute',
   消费与决策: 'consumption-decision',
   生活科学: 'life-science',
+  投资与理财: 'investing-finance',
   未归类: 'misc',
 }
 
