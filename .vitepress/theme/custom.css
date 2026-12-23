@@ -290,25 +290,47 @@ html.dark .vp-doc tr:nth-child(2n) {
   }
 }
 
-/* 讲次页（含内联交互实验室）：正文保持阅读宽度，实验室比正文更宽，贴在正文后面 */
-.VPDoc:has(.lecm) .content-container {
+/* 讲次页（含内联交互实验室）：保留右侧「本页目录」。
+   宽屏下正文 / 实验室同为 760px，页内目录从 256px 收窄到 228px 给正文让位；
+   无目录（如窄屏 or 未来关闭 aside）时再让实验区展开到 1080px。 */
+@media (min-width: 1280px) {
+  .VPDoc.has-aside:has(.lecm) .content-container {
+    max-width: 760px;
+  }
+
+  .VPDoc.has-aside:has(.lecm) .aside {
+    max-width: 256px;
+    padding-left: 26px;
+  }
+
+  .VPDoc.has-aside:has(.lecm) .aside-container,
+  .VPDoc.has-aside:has(.lecm) .aside-curtain {
+    width: 228px;
+  }
+
+  .VPDoc.has-aside:has(.lecm) .VPDocAsideOutline .outline-link {
+    font-size: 13px;
+  }
+}
+
+.VPDoc:has(.lecm):not(.has-aside) .content-container {
   max-width: 1080px;
 }
 
-.VPDoc:has(.lecm) .vp-doc > div > * {
+.VPDoc:has(.lecm):not(.has-aside) .vp-doc > div > * {
   max-width: 780px;
   margin-left: auto;
   margin-right: auto;
 }
 
-.VPDoc:has(.lecm) .vp-doc > div > .lab-embed-shell {
+.VPDoc:has(.lecm):not(.has-aside) .vp-doc > div > .lab-embed-shell {
   max-width: none;
   margin-left: 0;
   margin-right: 0;
 }
 
-.VPDoc:has(.lecm) .lecm,
-.VPDoc:has(.lecm) .VPDocFooter {
+.VPDoc:has(.lecm):not(.has-aside) .lecm,
+.VPDoc:has(.lecm):not(.has-aside) .VPDocFooter {
   max-width: 780px;
   margin-left: auto;
   margin-right: auto;

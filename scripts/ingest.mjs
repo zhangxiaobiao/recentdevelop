@@ -103,7 +103,6 @@ function frontmatterBlock(meta) {
   lines.push(`difficulty: ${meta.difficulty}`)
   lines.push(`summary: ${yamlStr(meta.summary)}`)
   lines.push(`lab: ${meta.lab ? yamlStr(meta.lab) : 'null'}`)
-  lines.push('aside: false')
   lines.push('---', '')
   return lines.join('\n')
 }

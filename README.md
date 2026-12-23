@@ -47,7 +47,6 @@ tags: ["……", "……"]
 difficulty: 3                 # 1–5
 summary: "一句话结论"
 lab: "002"                    # 无实验填 null
-aside: false                  # 讲次页去掉右侧页内目录，让内联实验室可以比正文更宽
 ---
 ```
 
