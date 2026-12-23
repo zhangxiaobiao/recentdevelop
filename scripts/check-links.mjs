@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 站内链接静态检查：扫描 markdown 里的站内绝对链接与 iframe/lab 引用，
+ * 站内链接静态检查：扫描 markdown 里的站内绝对链接，
  * 确认目标 md 或 public 文件存在。
  */
 import fs from 'node:fs'

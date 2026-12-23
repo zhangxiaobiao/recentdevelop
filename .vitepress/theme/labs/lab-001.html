@@ -1,0 +1,248 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lab">
+  <div class="wrap">
+    <header class="shead reveal">
+      <span class="sno">01 · 实验一</span>
+      <h2>把贪心推到锁死</h2>
+      <p class="sdek">5 个臂，真实成功率各不相同，但策略不知道。每一轮只能拉一个臂，然后才知道这次成没成。先选“贪心”，点“走 10 轮”或“走 1000 轮”——看看预算最后花在了谁身上。</p>
+    </header>
+
+    <div class="card lab reveal">
+      <div class="lab-bar">
+        <div class="bar-row">
+          <div class="field">
+            <span class="fl">场景</span>
+            <div class="seg" id="segScen" role="group" aria-label="场景">
+              <button type="button" class="on" aria-pressed="true">梯度分明</button>
+              <button type="button" aria-pressed="false">两强接近</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="fl">策略</span>
+            <div class="seg" id="segAlgo" role="group" aria-label="策略">
+              <button type="button" class="on" aria-pressed="true"><i class="dot" style="background:var(--clay)"></i>贪心</button>
+              <button type="button" aria-pressed="false"><i class="dot" style="background:var(--amber)"></i>ε-greedy</button>
+              <button type="button" aria-pressed="false"><i class="dot" style="background:var(--blue)"></i>UCB1</button>
+              <button type="button" aria-pressed="false"><i class="dot" style="background:var(--jade)"></i>Thompson</button>
+            </div>
+          </div>
+        </div>
+        <p class="scen-desc" id="scenDesc"></p>
+      </div>
+
+      <div class="lab-main">
+        <div>
+          <div class="chart-head"><h3>期望后悔 R(t)＝Σ（最优臂成功率 − 这一轮所选臂的成功率）</h3><span class="mono dim" id="labHover"></span></div>
+          <canvas id="labChart" aria-label="期望后悔随轮数变化图"></canvas>
+        </div>
+        <div class="lab-side">
+          <div class="stats">
+            <div class="stat"><span>已玩轮数 t</span><b id="stT">0</b></div>
+            <div class="stat"><span>期望后悔 R</span><b id="stR">0.0</b></div>
+            <div class="stat"><span>每轮平均后悔</span><b id="stA">0.000</b></div>
+            <div class="stat"><span>最优臂拉动占比</span><b id="stB">—</b></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="labStep1" type="button">走 1 轮</button>
+            <button class="btn" id="labStep10" type="button">走 10 轮</button>
+            <button class="btn" id="labStep100" type="button">走 100 轮</button>
+            <button class="btn primary" id="labRun" type="button">走 1000 轮</button>
+          </div>
+          <div class="btnrow small">
+            <button class="btn ghost" id="labReset" type="button">重置</button>
+            <button class="btn ghost" id="labSeed" type="button">换一组种子</button>
+            <span class="mono dim">种子 <span id="labSeedTxt">#20261223</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arms" id="labArms"></div>
+      <p class="insight" id="labInsight">选一个策略，然后点「走 10 轮」或「走 1000 轮」。看看预算最后花在了谁身上。</p>
+    </div>
+
+    <div class="card bench reveal">
+      <h3>四个策略，同一批种子：谁在为学习付钱？</h3>
+      <p class="bench-meta" id="benchMeta">200 次独立重复 × 每次 1000 轮，取平均期望后悔；种子固定，可复现。</p>
+      <div class="bars" id="benchBars"></div>
+      <p class="note" id="benchNote"></p>
+    </div>
+
+    <p class="prose" style="margin-top:22px">注意一件容易被忽略的事：每个臂的样本量 n<sub>i</sub> 不是天定的，而是由你的策略自己决定的。你不再拥有无偏的数据——你拥有的是“被选择过的数据”。这就是探索—利用困境（exploration–exploitation dilemma）最干净的最小模型：多臂老虎机。</p>
+  </div>
+</section>
+<section class="sec" id="kl">
+  <div class="wrap">
+    <header class="shead reveal">
+      <span class="sno">02 · 汇率</span>
+      <h2>对数里藏着一个汇率</h2>
+      <p class="sdek">Lai 与 Robbins（1985）证明：在平稳设定下，任何策略的后悔至少按 ln T 增长。更狠的是，那个常数可以被精确写出来。</p>
+    </header>
+
+    <div class="card reveal">
+      <p class="tag-k">Lai–Robbins 下界 · 单参数分布族（伯努利即是）</p>
+      <div class="math">lim inf<sub>T→∞</sub>　R<sub>T</sub> / ln T　≥　Σ<sub>i≠*</sub>　Δ<sub>i</sub> ⁄ KL(p<sub>i</sub> ‖ p*)<br>
+      <span style="font-size:.8em">KL(p ‖ q) = p·ln(p/q) + (1−p)·ln((1−p)/(1−q))</span></div>
+      <p class="prose" style="margin-top:14px">读法：<b>每多过一个数量级（ln T 加 1），要付的后悔 ≈ 间隔 Δ 除以它到最优臂的 KL 散度。</b>KL 就是信息与后悔之间的汇率——散度越大，说明越容易分辨，单位后悔越低。拨下面的滑块，让数字自己说话。</p>
+
+      <div class="calc">
+        <div class="calc-controls">
+          <div class="ctrl">
+            <div class="ctrl-top"><span>两臂间隔 Δ（最优 0.50 vs 次优 0.50−Δ）</span><b class="mono" id="klDeltaTxt">0.100</b></div>
+            <input id="klDelta" type="range" min="0.01" max="0.30" step="0.005" value="0.10" aria-label="两臂间隔">
+            <div class="scale"><span>0.01 几乎一样</span><span>0.30 天差地别</span></div>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>实验轮数 T</span><b class="mono" id="klTTxt">10,000</b></div>
+            <input id="klT" type="range" min="0" max="100" step="1" value="50" aria-label="实验轮数">
+            <div class="scale"><span>10²</span><span>10⁶</span></div>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><span>KL(0.5−Δ ‖ 0.5)</span><b id="klK">0.0201</b><em id="klKsub"></em></div>
+          <div class="tile"><span>汇率系数 Δ / KL</span><b id="klC">4.97</b><em>每多一个 ln T 单位要付的后悔</em></div>
+          <div class="tile"><span>ln T</span><b id="klLn">9.21</b><em id="klLnSub">T = 10,000</em></div>
+          <div class="tile accent"><span>R_T ≈ (Δ / KL) · ln T</span><b id="klR">45.7</b><em id="klRsub"></em></div>
+        </div>
+        <p class="sentence" id="klSentence"></p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card reveal">
+        <div class="chart-head"><h3>KL 随 Δ 的变化（双对数）</h3></div>
+        <div class="legend"><span><i style="background:var(--jade)"></i>KL(0.5−Δ ‖ 0.5)</span><span><i class="dash"></i>斜率 −2 参考线</span></div>
+        <canvas id="klChart" aria-label="KL 随间隔变化的双对数图"></canvas>
+        <p class="cap">一条斜率约 −2 的直线：差距减半 → KL 变为 1/4 → 区分两臂所需样本量 ×4（样本量 ∝ 1/KL）。小间隔是平方级的贵。</p>
+      </div>
+      <div class="card reveal">
+        <div class="chart-head"><h3>四种后悔量级，同一张坐标纸</h3></div>
+        <div class="legend">
+          <span><i style="background:var(--jade)"></i>5·ln T　指数便宜</span>
+          <span><i style="background:var(--blue)"></i>√(5T)　平滑最坏情形</span>
+          <span><i style="background:var(--amber)"></i>T<sup>2/3</sup>　非平稳（V<sub>T</sub> 常数）</span>
+          <span><i style="background:var(--clay)"></i>T　贪心锁死 / V<sub>T</sub> ∝ T</span>
+        </div>
+        <canvas id="regimeChart" aria-label="四种后悔量级对比图"></canvas>
+        <p class="cap">双对数坐标，量级示意（常数做了统一简化，不是精确界）。在 T = 10⁴ 处：ln 级别 ≈ 46，√ 级别 ≈ 224，T<sup>2/3</sup> ≈ 464，线性 = 10,000。</p>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <span class="ck">跨学科联想</span>
+      同一个 KL 散度，在 LLM 训练里是交叉熵损失减熵，在 RLHF 里是相对参考模型的惩罚项，在变分推断里是 ELBO 的那一项。你早就见过它——这一页只是告诉你，它同时是<b>决策损失的计价单位</b>。
+    </div>
+  </div>
+</section>
+<section class="sec" id="ts">
+  <div class="wrap">
+    <header class="shead reveal">
+      <span class="sno">03 · 实验二</span>
+      <h2>后验实验室：10% 的探索税</h2>
+      <p class="sdek">Thompson 采样每轮只做一件事：从每个臂的 Beta(成功+1, 失败+1) 后验里各抽一个数，拉抽到更大的那个。等价于“按‘它是最好臂’的后验概率去选”。</p>
+    </header>
+
+    <div class="card reveal">
+      <div class="ts-grid">
+        <div>
+          <div class="chart-head"><h3>后验密度 Beta(成功+1, 失败+1)</h3></div>
+          <div class="legend"><span><i style="background:var(--jade)"></i>臂 A</span><span><i style="background:var(--amber)"></i>臂 B</span><span>虚线 = 最近一次抽样值 θ</span></div>
+          <canvas id="tsChart" aria-label="后验密度图"></canvas>
+          <p class="cap">横轴是这个臂的真实成功率 θ。曲线越窄，你越确定；两条曲线重叠越少，越容易分辨。真实值：A = 0.50，B = 0.40（实验中策略并不知道，这里只是为了方便观察）。</p>
+        </div>
+        <div class="ts-panel">
+          <div class="ts-prob">
+            <span class="pl">P(θ<sub>A</sub> &gt; θ<sub>B</sub>)　=　下一次 Thompson 采样选 A 的概率</span>
+            <b id="tsP">0.900</b>
+            <em id="tsTax">探索税（选 B）：10.0%</em>
+            <div class="pbar"><i id="tsPbar" style="width:90%"></i></div>
+          </div>
+          <div class="ts-counts" id="tsCounts"></div>
+          <div class="btnrow">
+            <span class="grp">拉 A：</span>
+            <button class="btn sm" id="tsAwin" type="button">成功</button>
+            <button class="btn sm" id="tsAlose" type="button">失败</button>
+            <span class="grp">拉 B：</span>
+            <button class="btn sm" id="tsBwin" type="button">成功</button>
+            <button class="btn sm" id="tsBlose" type="button">失败</button>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary" id="tsAuto1" type="button">按 Thompson 自动抽 1 次</button>
+            <button class="btn" id="tsAuto20" type="button">自动 20 次</button>
+            <button class="btn ghost" id="tsReset" type="button">回到初始态</button>
+          </div>
+          <p class="insight" id="tsLast">初始态就是讲义里手算的那一步：A 一胜零负 → Beta(2,1)；B 两负 → Beta(1,3)。</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="prose" style="margin-top:22px">为什么初始态值得停在 P = 0.900？因为这时即使 B 看起来很差，下一轮仍有 <b>10%</b> 的概率被抽中去“翻盘”。这就是 Thompson 采样内生的探索税：不用调 ε，样本越少、后验越宽、翻盘概率越大；证据越足，税自动降到接近零。试试连点“A 成功”五次，看这个数怎么掉。</p>
+  </div>
+</section>
+<section class="sec" id="quiz">
+  <div class="wrap">
+    <header class="shead reveal">
+      <span class="sno">04 · 检验</span>
+      <h2>三道闭式题</h2>
+      <p class="sdek">它们是具体、可回答、非开放的：算出来，或者把机制点出来。先自己写一遍，再点“检查”。</p>
+    </header>
+
+    <!-- Q1 -->
+    <article class="card q reveal" id="q1">
+      <div class="qhead"><span class="qno">Q1</span><h3>算一算这条汇率</h3></div>
+      <p>最优臂 p* = 0.5，次优臂 p = 0.4。</p>
+      <div class="qrow"><label>(a) 用 KL(0.4 ‖ 0.5) ≈ 0.0201，估算 R<sub>T</sub> / ln T 的系数（保留一位小数）：<input class="num" id="q1a" type="number" step="0.1" inputmode="decimal" placeholder="4.?" aria-label="第一小问答案"></label></div>
+      <div class="qrow"><label>(b) 若间隔缩到 Δ = 0.05（p* 仍为 0.5），用 KL ≈ Δ² / (2p(1−p)) 估算：区分两臂所需样本量变为原来的几倍？<input class="num" id="q1b" type="number" step="0.1" inputmode="decimal" placeholder="?" aria-label="第二小问答案"></label></div>
+      <div class="qfoot"><button class="btn primary" id="q1check" type="button">检查</button><div class="fb" id="q1fb" aria-live="polite"></div></div>
+    </article>
+
+    <!-- Q2 -->
+    <article class="card q reveal" id="q2">
+      <div class="qhead"><span class="qno">Q2</span><h3>讲清 Gittins 与 UCB 的差别</h3></div>
+      <div class="qsub">
+        <p class="qs">(i) Gittins 的精确分解依赖哪两个设定？<em>多选</em></p>
+        <div class="chips" id="q2chips">
+          <button type="button" class="chip" data-ok="1" aria-pressed="false">无限期</button>
+          <button type="button" class="chip" data-ok="1" aria-pressed="false">几何折扣 β</button>
+          <button type="button" class="chip" aria-pressed="false">有限期、固定轮数</button>
+          <button type="button" class="chip" aria-pressed="false">奖励必须服从伯努利分布</button>
+          <button type="button" class="chip" aria-pressed="false">必须事先知道各臂的真实分布</button>
+        </div>
+      </div>
+      <div class="qsub">
+        <p class="qs">(ii) 为什么 UCB1 在有限期也能做到 O(log T)，却只是近似，而 Gittins 是精确最优？</p>
+        <div class="opts" data-name="q2b">
+          <button type="button" class="opt" data-v="a" aria-pressed="false"><span class="ol">A</span><span>UCB1 需要事先知道各臂的间隔 Δ，Gittins 不需要</span></button>
+          <button type="button" class="opt" data-v="b" aria-pressed="false"><span class="ol">B</span><span>Gittins 在无限期折扣设定下给出逐个实例的精确最优；UCB1 给的是对一切实例一致成立的 O(log n) 上界，是有限期下的近似保证</span></button>
+          <button type="button" class="opt" data-v="c" aria-pressed="false"><span class="ol">C</span><span>UCB1 只能用于伯努利臂，Gittins 适用于任意奖励分布</span></button>
+          <button type="button" class="opt" data-v="d" aria-pressed="false"><span class="ol">D</span><span>因为 UCB1 使用随机化而 Gittins 是确定性策略</span></button>
+        </div>
+      </div>
+      <div class="qsub">
+        <p class="qs">(iii) 折扣因子 β 变小时，Gittins index 的行为向什么退化？</p>
+        <div class="opts" data-name="q2c">
+          <button type="button" class="opt" data-v="a" aria-pressed="false"><span class="ol">A</span><span>更看重眼前：行为向贪心退化</span></button>
+          <button type="button" class="opt" data-v="b" aria-pressed="false"><span class="ol">B</span><span>更偏向没试过的臂：向纯探索退化</span></button>
+          <button type="button" class="opt" data-v="c" aria-pressed="false"><span class="ol">C</span><span>指数不变，只是总收益按比例缩小</span></button>
+          <button type="button" class="opt" data-v="d" aria-pressed="false"><span class="ol">D</span><span>指数趋于无穷，所有臂轮流被拉</span></button>
+        </div>
+      </div>
+      <div class="qfoot"><button class="btn primary" id="q2check" type="button">检查 Q2</button><div class="fb" id="q2fb" aria-live="polite"></div></div>
+    </article>
+
+    <!-- Q3 -->
+    <article class="card q reveal" id="q3">
+      <div class="qhead"><span class="qno">Q3</span><h3>用本讲的术语做诊断</h3></div>
+      <p>某团队对 5 个广告位变体用 UCB1 跑 30 天，reward = 当日成交额。前 7 天还算分散，第 8 天后流量几乎全给了变体 A，30 天后该渠道留存显著下降。下面哪些是正确的诊断或原因？<em style="font-style:normal;color:var(--ink-3);font-size:13px">多选</em></p>
+      <div class="chips" id="q3opts">
+        <button type="button" class="chip" aria-pressed="false"><span class="oi">1</span><span>reward 选了代理指标（成交额）而不是最终目标（留存）：算法会忠实钻开指标与目标之间的缝。</span></button>
+        <button type="button" class="chip" aria-pressed="false"><span class="oi">2</span><span>玩家会适应、季节会变，奖励分布非平稳：V<sub>T</sub> 不为零，UCB1 用 ln t 累积的乐观奖励对过时数据失去校准。</span></button>
+        <button type="button" class="chip" aria-pressed="false"><span class="oi">3</span><span>第 8 天后流量集中本身不说明算法出错：在错误的指标下，集中恰是 UCB1 忠实优化成交额的表现，病根在指标。</span></button>
+        <button type="button" class="chip" aria-pressed="false"><span class="oi">4</span><span>UCB1 的探索项随拉动次数 n<sub>i</sub> 增大而增大，所以流量容易被某一条臂吸走。</span></button>
+        <button type="button" class="chip" aria-pressed="false"><span class="oi">5</span><span>把 30 天延长到 300 天就能消除偏差，因为后悔只有 O(log T)。</span></button>
+        <button type="button" class="chip" aria-pressed="false"><span class="oi">6</span><span>这是 KL 散度不对称造成的方向性偏差，把臂的编号顺序对调即可修正。</span></button>
+      </div>
+      <div class="qfoot"><button class="btn primary" id="q3check" type="button">检查 Q3</button><div class="fb" id="q3fb" aria-live="polite"></div></div>
+    </article>
+  </div>
+</section>

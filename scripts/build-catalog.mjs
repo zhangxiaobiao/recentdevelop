@@ -15,6 +15,7 @@ import { z } from 'zod'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LECTURES_DIR = path.join(ROOT, 'lectures')
 const PUBLIC_DIR = path.join(ROOT, 'public')
+const LABS_DIR = path.join(ROOT, '.vitepress', 'theme', 'labs')
 const TRACKS_DIR = path.join(ROOT, 'tracks')
 const DATA_DIR = path.join(ROOT, '.vitepress', 'data')
 const CHECK = process.argv.includes('--check')
@@ -181,8 +182,8 @@ for (const file of files) {
 
   let hasLab = false
   if (lec.lab) {
-    hasLab = fs.existsSync(path.join(PUBLIC_DIR, 'labs', lec.lab, 'index.html'))
-    if (!hasLab) errors.push(`${file}: lab=${lec.lab} 但 public/labs/${lec.lab}/index.html 不存在`)
+    hasLab = fs.existsSync(path.join(LABS_DIR, `lab-${lec.lab}.html`))
+    if (!hasLab) errors.push(`${file}: lab=${lec.lab} 但 .vitepress/theme/labs/lab-${lec.lab}.html 不存在（先运行 npm run ingest）`)
   }
 
   const reading = readingMinutes(parsedFile.content || '')
@@ -190,7 +191,7 @@ for (const file of files) {
   lectures.push({
     ...lec,
     hasLab,
-    labUrl: hasLab ? `/labs/${lec.lab}/` : null,
+    labUrl: hasLab ? `/lectures/${lec.id}#lab-embed-title` : null,
     url: `/lectures/${lec.id}`,
     readingMinutes: reading,
   })

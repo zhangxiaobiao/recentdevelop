@@ -24,7 +24,7 @@ const pads = (n: number) => '●'.repeat(n) + '○'.repeat(5 - n)
       <p v-if="latest.summary" class="hero-summary">{{ latest.summary }}</p>
       <div class="hero-actions">
         <a class="btn btn-primary" :href="withBase(`/lectures/${latest.id}`)">读讲义</a>
-        <a v-if="latest.hasLab" class="btn btn-ghost" :href="withBase(`/lectures/${latest.id}#lab`)">进交互实验室</a>
+        <a v-if="latest.hasLab" class="btn btn-ghost" :href="withBase(`/lectures/${latest.id}#lab-embed-title`)">进交互实验室</a>
         <a class="btn btn-text" :href="withBase('/tracks/')">看学习路径 →</a>
       </div>
       <ul class="hero-meta">

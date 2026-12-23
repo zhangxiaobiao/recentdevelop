@@ -289,3 +289,27 @@ html.dark .vp-doc tr:nth-child(2n) {
     padding-top: 16px;
   }
 }
+
+/* 讲次页（含内联交互实验室）：正文保持阅读宽度，实验室比正文更宽，贴在正文后面 */
+.VPDoc:has(.lecm) .content-container {
+  max-width: 1080px;
+}
+
+.VPDoc:has(.lecm) .vp-doc > div > * {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.VPDoc:has(.lecm) .vp-doc > div > .lab-embed-shell {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.VPDoc:has(.lecm) .lecm,
+.VPDoc:has(.lecm) .VPDocFooter {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
