@@ -1,0 +1,146 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="unit-lab">
+  <span class="sno">01 · 单位价格换算台</span>
+  <h2>把总价除以净含量，两种包装才站到同一条线上</h2>
+  <p class="sdek">左边设 A（比如小瓶），右边设 B（比如大瓶）。拖价格和净含量，看每 100 克到底谁便宜。</p>
+  <div class="concl"><b>一句话结论</b>默认：小瓶 24.9 元 / 1000 克 = 2.49 元/100 克，大瓶 54.9 元 / 2000 克 = 2.75 元/100 克——大瓶反而贵 10.2%，总价要低于 49.8 元才划算。</div>
+  <div class="ctl">
+    <div class="fld">
+      <label for="u-pa">A 总价 P <b id="u-pav">24.9 元</b></label>
+      <input type="range" id="u-pa" min="5" max="120" step="0.5" value="24.9">
+      <div class="unit">小包装的标价，单位元</div>
+    </div>
+    <div class="fld">
+      <label for="u-qa">A 净含量 Q <b id="u-qav">1000 克</b></label>
+      <input type="range" id="u-qa" min="200" max="3000" step="50" value="1000">
+      <div class="unit">小包装的净含量，单位克</div>
+    </div>
+    <div class="fld">
+      <label for="u-pb">B 总价 P <b id="u-pbv">54.9 元</b></label>
+      <input type="range" id="u-pb" min="5" max="150" step="0.5" value="54.9">
+      <div class="unit">大包装的标价，单位元</div>
+    </div>
+    <div class="fld">
+      <label for="u-qb">B 净含量 Q <b id="u-qbv">2000 克</b></label>
+      <input type="range" id="u-qb" min="200" max="4000" step="50" value="2000">
+      <div class="unit">大包装的净含量，单位克</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="u-p1" type="button">预设：大瓶反而更贵</button>
+    <button class="btn" id="u-p2" type="button">预设：大瓶真便宜</button>
+    <button class="btn" id="u-p3" type="button">预设：缩水（同价减量）</button>
+    <button class="btn ghost" id="u-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat j"><span>A 单位价格</span><b id="u-ua">2.49 元/100g</b><em>P ÷ Q × 100</em></div>
+    <div class="stat c" id="u-sb"><span>B 单位价格</span><b id="u-ub">2.75 元/100g</b><em>P ÷ Q × 100</em></div>
+    <div class="stat c" id="u-sd"><span>B 比 A</span><b id="u-diff">+10.2%</b><em>每 100 克</em></div>
+    <div class="stat u"><span>B 值得买的最高总价</span><b id="u-thr">49.8 元</b><em>A 单价 × B 净含量</em></div>
+  </div>
+  <canvas class="chart" id="u-cv" aria-label="两种包装的单位价格对比条形图"></canvas>
+  <p class="hint"><i></i><span>看图：横条是每 100 克的价格，<b style="color:var(--jade)">玉绿</b>是更便宜的一方，<b style="color:var(--clay)">陶土</b>是更贵的一方；<b style="color:var(--amber)">琥珀虚线</b>是 A 的单价基准。<span id="u-note">B 现价 54.9 元，临界价 49.8 元：高出 5.1 元，B 反而更贵。</span></span></p>
+</section>
+<section class="sec" id="frame-lab">
+  <span class="sno">02 · 「加量」换算成「降价」</span>
+  <h2>加量 50% 只等于降价 33.3%，不是 50%</h2>
+  <p class="sdek">拖动加量比例，看它真正等于打几折。</p>
+  <div class="concl"><b>一句话结论</b>加量 50% 后数量是 1.5 倍，单位价格变为 1 ÷ 1.5 ≈ 0.667，等效降价 33.3%（6.7 折）；加量数字永远比等效降价大。</div>
+  <div class="ctl">
+    <div class="fld">
+      <label for="f-a">加量 a <b id="f-av">50%</b></label>
+      <input type="range" id="f-a" min="0" max="200" step="5" value="50">
+      <div class="unit">「加量 a%，价格不变」里的 a</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="f-p25" type="button">预设 25%</button>
+    <button class="btn" id="f-p50" type="button">预设 50%</button>
+    <button class="btn" id="f-p100" type="button">预设 100%</button>
+    <button class="btn ghost" id="f-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat j"><span>单位价格变为原来的</span><b id="f-u">66.7%</b><em>100 ÷ (100 + a)</em></div>
+    <div class="stat a"><span>等效降价</span><b id="f-x">33.3%</b><em>a ÷ (100 + a)</em></div>
+    <div class="stat u"><span>等效折扣</span><b id="f-z">6.7 折</b><em>实际支付比例</em></div>
+    <div class="stat c"><span>加量比降价看着多</span><b id="f-gap">16.7 个点</b><em>a − x</em></div>
+  </div>
+  <canvas class="chart" id="f-cv" aria-label="加量比例与等效降价曲线"></canvas>
+  <p class="hint"><i></i><span>看图：横轴是加量 a，竖轴是等效降价。<b style="color:var(--jade)">玉绿实线</b>是真实换算 a ÷ (100 + a)，<b style="color:var(--blue)">灰蓝虚线</b>是「以为的降价 = a」；两线只在 0 处相交，加量越大，虚高越多。</span></p>
+</section>
+<section class="sec" id="promo-lab">
+  <span class="sno">03 · 满减与凑单的实付</span>
+  <h2>每满 100 减 20：付 190 只减 20，凑到 200 反而少付 10 元</h2>
+  <p class="sdek">调原价和满减规则，看实付怎么在门槛处「往下跳」。</p>
+  <div class="concl"><b>一句话结论</b>每满 100 减 20 时，实付 130 元只减 20（8.46 折）；实付 190 元付 170 元，凑到 200 元只付 160 元——多买 10 元，实付少 10 元。</div>
+  <div class="ctl">
+    <div class="fld">
+      <label for="m-p">应付原价 P <b id="m-pv">130 元</b></label>
+      <input type="range" id="m-p" min="50" max="400" step="5" value="130">
+      <div class="unit">凑单前的商品合计，单位元</div>
+    </div>
+    <div class="fld">
+      <label for="m-rule">满减规则</label>
+      <select id="m-rule">
+        <option value="100,20" selected>每满 100 减 20</option>
+        <option value="200,50">每满 200 减 50</option>
+        <option value="300,80">每满 300 减 80</option>
+      </select>
+      <div class="unit">可叠加的「每满」档位</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="m-p100" type="button">预设：正好 100</button>
+    <button class="btn" id="m-p130" type="button">预设：130</button>
+    <button class="btn" id="m-p190" type="button">预设：190</button>
+    <button class="btn ghost" id="m-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat j"><span>实付</span><b id="m-pay">110 元</b><em>P − D × ⌊P ÷ T⌋</em></div>
+    <div class="stat u"><span>等效折扣</span><b id="m-zhe">8.46 折</b><em>实付 ÷ 原价</em></div>
+    <div class="stat a"><span>相当于降价</span><b id="m-cut">15.4%</b><em>1 − 实付 ÷ 原价</em></div>
+    <div class="stat c"><span>离下一档还差</span><b id="m-next">70 元</b><em>凑到下一个门槛</em></div>
+  </div>
+  <canvas class="chart" id="m-cv" aria-label="原价与实付金额的锯齿折线"></canvas>
+  <p class="hint"><i></i><span>看图：横轴是应付原价，竖轴是实付金额。<b style="color:var(--jade)">玉绿折线</b>是满减后的实付，<b style="color:var(--blue)">灰蓝虚线</b>是不打折时的实付 = 原价。每逢门槛（100、200、300）折线向下跳一档；<b style="color:var(--amber)">琥珀点</b>是你当前的原价。</span></p>
+</section>
+<section class="sec" id="qz-lab">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>先换算成同一单位，再决定买哪个</h2>
+  <div class="concl"><b>一句话结论</b>三道题都不考背公式，考的是「总价 ÷ 数量」与「加量 ↔ 降价」的换算有没有真的站到同一条尺子上。</div>
+
+  <div class="quiz-q" id="q1">
+    <h3>1. 判断：某洗衣液小瓶 1000 克卖 24.9 元，大瓶 2000 克卖 54.9 元。因为大瓶总价更高、分量更足，所以折算下来每公斤一定更便宜。对吗？</h3>
+    <div class="ans">
+      <button class="btn" id="q1-yes" type="button">对</button>
+      <button class="btn" id="q1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="q1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="q2">
+    <h3>2. 选择：「加量 50%，价格不变」相当于打几折？</h3>
+    <p>A. 5 折　　B. 6.7 折　　C. 7.5 折　　D. 8 折</p>
+    <div class="ans">
+      <button class="btn" id="q2-a" type="button">A</button>
+      <button class="btn" id="q2-b" type="button">B</button>
+      <button class="btn" id="q2-c" type="button">C</button>
+      <button class="btn" id="q2-d" type="button">D</button>
+    </div>
+    <div class="verdict" id="q2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="q3">
+    <h3>3. 简单计算：某零食售价不变，净含量从 500 克减到 450 克。每克价格大约上涨百分之几？（取整数，只填数字）</h3>
+    <div class="ans"><input type="number" id="q3-in" min="1" max="200" step="1" inputmode="numeric" placeholder="百分数"><span>%</span></div>
+    <div class="verdict" id="q3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交判分</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <p class="note">数值题容许 ±2% 误差。本讲仅供认知学习，具体商品以实际标签和结算页为准。</p>
+</section>
