@@ -1,0 +1,113 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="ft-lab">
+<div class="wrap">
+  <span class="sno">01 · 菲茨指向实验台</span>
+  <h2>把"好点"算成比特和秒</h2>
+  <p class="sdek">拖动距离 D 与目标宽度 W，实时计算难度指数 ID = log₂(2D/W) 与指向时间 MT = a + b·ID（示意参数 a=0.10 s、b=0.16 s/bit）。看曲线：W 每翻一倍，MT 只降一条固定台阶。</p>
+  <div class="ctl">
+    <div class="fld"><label>距离 D <b id="ft-dv">160 mm</b></label><input id="ft-d" type="range" min="40" max="260" step="5" value="160" /><div class="unit">起点到目标中心</div></div>
+    <div class="fld"><label>宽度 W <b id="ft-wv">10 mm</b></label><input id="ft-w" type="range" min="5" max="80" step="1" value="10" /><div class="unit">目标沿运动方向的宽度</div></div>
+  </div>
+  <canvas class="chart" id="ft-cv"></canvas>
+  <div class="stats">
+    <div class="stat a"><span>难度指数 ID</span><b id="ft-id">5.000</b><em>bit</em></div>
+    <div class="stat j"><span>指向时间 MT</span><b id="ft-mt">0.900 s</b><em>仅指向，不含找目标</em></div>
+    <div class="stat u"><span>W 翻倍后 MT</span><b id="ft-mt2">0.740 s</b><em>固定省 b = 0.16 s</em></div>
+    <div class="stat c"><span>W 放大 4 倍省</span><b id="ft-save4">0.320 s</b><em>对数收益</em></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="ft-p-touch" type="button">预设：触屏小图标 160/10</button>
+    <button class="btn" id="ft-p-big" type="button">预设：触屏大图标 160/40</button>
+    <button class="btn" id="ft-p-phys" type="button">预设：实体拨杆 60/12</button>
+    <button class="btn ghost" id="ft-reset" type="button">重置</button>
+  </div>
+  <p class="hint"><i></i><span>看图：横轴是难度指数 ID（bit），竖轴是指向时间 MT（秒）。<b style="color:var(--jade)">玉绿线</b>是 MT = a + b·ID，<b style="color:var(--amber)">琥珀点</b>是当前设置，虚线标出 W 翻倍后的位置。</span></p>
+</div>
+</section>
+<section class="sec" id="vs-lab">
+<div class="wrap">
+  <span class="sno">02 · 视觉搜索与盲行距离</span>
+  <h2>差出来的 1.068 秒，车走了多远</h2>
+  <p class="sdek">触屏总耗时 = MT + 视觉搜索 t_v；实体盲操近似 t_v = 0。调节视觉搜索时间与车速，看一次操作相差多少"盲行距离"，以及离眼预算还够用几次。</p>
+  <div class="ctl">
+    <div class="fld"><label>视觉搜索 t_v <b id="vs-tvv">0.80 s</b></label><input id="vs-tv" type="range" min="0" max="2" step="0.05" value="0.80" /><div class="unit">示意值；NHTSA 单次离眼上限 2 s</div></div>
+    <div class="fld"><label>车速 v <b id="vs-vv">100 km/h</b></label><input id="vs-v" type="range" min="20" max="140" step="5" value="100" /><div class="unit">换算为米/秒计算盲行距离</div></div>
+  </div>
+  <canvas class="chart" id="vs-cv"></canvas>
+  <div class="stats">
+    <div class="stat c"><span>触屏小图标总耗时</span><b id="vs-touch">1.700 s</b><em>0.900 + 0.800</em></div>
+    <div class="stat j"><span>实体盲操总耗时</span><b id="vs-phys">0.632 s</b><em>t_v ≈ 0</em></div>
+    <div class="stat a"><span>时间差</span><b id="vs-diff">1.068 s</b><em>每次操作</em></div>
+    <div class="stat u"><span>多走盲行距离</span><b id="vs-dist">29.7 m</b><em>约三个半车身</em></div>
+  </div>
+  <p class="hint"><i></i><span>看图：<b style="color:var(--clay)">陶土条</b>为触屏，<b style="color:var(--jade)">玉绿条</b>为实体盲操，竖虚线是 NHTSA 自愿性指南的累计离眼预算 12 s；<span id="vs-budget">触屏一次占 14.2%，7 次累计 11.90 s</span>。</span></p>
+</div>
+</section>
+<section class="sec" id="step-lab">
+<div class="wrap">
+  <span class="sno">03 · 放大目标 vs 摘掉视觉通道</span>
+  <h2>两条曲线的量级差</h2>
+  <p class="sdek">保持同一视觉搜索时间，把目标宽度从 5 mm 拉到 80 mm，看对数曲线如何缓慢下降；再对照实体盲操的水平基线，感受"阶跃"与"斜率"的差别。</p>
+  <div class="ctl">
+    <div class="fld"><label>基准宽度 W₀ <b id="step-wv">10 mm</b></label><input id="step-w" type="range" min="5" max="30" step="1" value="10" /><div class="unit">比较起点；目标点取 4×W₀</div></div>
+    <div class="fld"><label>视觉搜索 t_v <b id="step-tvv">0.80 s</b></label><input id="step-tv" type="range" min="0" max="2" step="0.05" value="0.80" /><div class="unit">触屏需要，实体盲操无需</div></div>
+  </div>
+  <canvas class="chart" id="step-cv"></canvas>
+  <div class="stats">
+    <div class="stat a"><span>放大 4 倍省下</span><b id="step-save-size">0.320 s</b><em>W₀ → 4W₀</em></div>
+    <div class="stat j"><span>再摘掉视觉通道省</span><b id="step-save-vision">0.748 s</b><em>相对 4W₀ 触屏</em></div>
+    <div class="stat c"><span>阶跃 / 对数收益</span><b id="step-ratio">2.34×</b><em>量级对比</em></div>
+    <div class="stat u"><span>实体盲操基线</span><b id="step-base">0.632 s</b><em>D=60, W=12</em></div>
+  </div>
+  <p class="hint"><i></i><span>看图：<b style="color:var(--clay)">陶土曲线</b>是"大屏 + 视觉搜索"总耗时，随 W 增大按对数缓慢下降；<b style="color:var(--jade)">玉绿水平线</b>是实体盲操基线。两条线之间的落差，主要不是几何尺寸能补上的。</span></p>
+</div>
+</section>
+<section class="sec" id="fail-lab">
+<div class="wrap">
+  <span class="sno">04 · 失效开关与 200 次模拟</span>
+  <h2>当目标宽度突然变成零</h2>
+  <p class="sdek">切换屏幕状态，并用固定种子模拟 200 次操作耗时（随机抖动 sd=0.18 s，可复现）。黑屏时触屏有效宽度 W_eff → 0，MT → ∞，任务不是变慢而是不可完成。</p>
+  <div class="row">
+    <button class="btn on" id="fail-normal" type="button">屏幕正常</button>
+    <button class="btn" id="fail-lag" type="button">卡顿（t_v 加倍）</button>
+    <button class="btn" id="fail-black" type="button">黑屏（W_eff → 0）</button>
+    <button class="btn ghost" id="fail-reset" type="button">重置</button>
+  </div>
+  <canvas class="chart" id="fail-cv"></canvas>
+  <div class="stats">
+    <div class="stat a"><span>触屏均值</span><b id="fail-mean">1.695 s</b><em>200 次固定种子</em></div>
+    <div class="stat c"><span>触屏 90% 分位</span><b id="fail-p90">1.973 s</b><em>长尾更危险</em></div>
+    <div class="stat j"><span>实体盲操均值</span><b id="fail-pmean">0.634 s</b><em>不依赖屏幕</em></div>
+    <div class="stat u"><span>当前状态</span><b id="fail-state">正常</b><em id="fail-note">触屏与实体均可用</em></div>
+  </div>
+  <p class="hint"><i></i><span>看图：<b style="color:var(--clay)">陶土柱</b>是触屏耗时分布，<b style="color:var(--jade)">玉绿柱</b>是实体盲操分布，竖线为各自均值。黑屏时陶土柱消失、均值显示 ∞——这就是"与大屏解绑"要防的单点失效。</span></p>
+</div>
+</section>
+<section class="sec" id="qz-lab">
+<div class="wrap">
+  <span class="sno">05 · 三道自测</span>
+  <h2>把公式亲手跑一遍</h2>
+  <p class="sdek">与讲义第 7 节一致。填数字后点「提交判分」，页面即时给出对错与解析，不提前泄露答案。</p>
+  <div class="quiz-q">
+    <h3>1. D = 160 mm、W = 10 mm，a = 0.10 s、b = 0.16 s/bit</h3>
+    <p>（a）难度指数 ID 是多少 bit？（b）指向时间 MT 是多少秒？</p>
+    <div class="ans"><label>ID = <input id="qz1a" type="number" step="0.001" /> bit</label><label>MT = <input id="qz1b" type="number" step="0.001" /> s</label></div>
+    <div class="verdict" id="qz-v1"></div>
+  </div>
+  <div class="quiz-q">
+    <h3>2. 把 W 从 10 mm 放大到 40 mm（D 不变）</h3>
+    <p>（a）MT 减少多少秒？（b）若另有方案把 t_v = 0.80 s 归零且其自身 MT = 0.632 s，相比"W = 40 mm 且仍需 t_v = 0.80 s"的触屏方案，还能再省多少秒？</p>
+    <div class="ans"><label>减少 <input id="qz2a" type="number" step="0.001" /> s</label><label>再省 <input id="qz2b" type="number" step="0.001" /> s</label></div>
+    <div class="verdict" id="qz-v2"></div>
+  </div>
+  <div class="quiz-q">
+    <h3>3. 车速 100 km/h = 27.78 m/s</h3>
+    <p>触屏一次 = 0.900 s + 0.800 s，实体盲操一次 = 0.632 s 且 t_v = 0。（a）一次多花多少秒？（b）多走的盲行距离约多少米（保留一位小数）？</p>
+    <div class="ans"><label>多花 <input id="qz3a" type="number" step="0.001" /> s</label><label>距离 <input id="qz3b" type="number" step="0.1" /> m</label></div>
+    <div class="verdict" id="qz-v3"></div>
+  </div>
+  <div class="qbar"><button class="btn main" id="qz-submit" type="button">提交判分</button><button class="btn ghost" id="qz-reset" type="button">清空重答</button><span class="qscore" id="qz-score">已答对 0 / 3 题</span></div>
+  <p class="note">本题全部按本讲的示意参数 a = 0.10 s、b = 0.16 s/bit 与 Shannon 形式 ID = log₂(2D/W) 计算；数字与讲义正文一致。示意参数仅用于理解机制，不代表任何具体设备的实测值。</p>
+</div>
+</section>
