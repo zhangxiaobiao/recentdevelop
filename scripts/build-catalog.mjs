@@ -35,6 +35,7 @@ const TRACK_SLUGS = {
   消费与决策: 'consumption-decision',
   生活科学: 'life-science',
   投资与理财: 'investing-finance',
+  行为与习惯: 'habits-behavior',
   未归类: 'misc',
 }
 

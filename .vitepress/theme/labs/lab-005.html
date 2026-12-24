@@ -1,0 +1,145 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="hb-map">
+  <div class="wrap">
+    <span class="sno">01 · 三因子乘数实验台</span>
+    <h2><code class="k">B = M · A · P</code>：为什么先把动机拉满，往往还是不发生</h2>
+    <p class="sdek">把一个行为拆成动机 M、能力 A、提示 P 三个 <code class="k">0–1</code> 的因子，乘积越过示意门槛 <code class="k">θ = 0.30</code> 才算发生（θ 是演示标定，不是实验常数）。拖动三个滑块，看圆点在"行动线"的哪一侧；再点预设按钮对照讲义里的四个方案。</p>
+    <div class="ctl three">
+      <div class="fld">
+        <label>动机 M <b><span id="hb-mOut">0.55</span></b></label>
+        <input type="range" id="hb-m" min="0" max="1" step="0.01" value="0.55" />
+        <div class="unit">此刻有多想做（波动最大）</div>
+      </div>
+      <div class="fld">
+        <label>能力 A <b><span id="hb-aOut">0.45</span></b></label>
+        <input type="range" id="hb-a" min="0" max="1" step="0.01" value="0.45" />
+        <div class="unit">此刻做它有多容易（摩擦越小越高）</div>
+      </div>
+      <div class="fld">
+        <label>提示 P <b><span id="hb-pOut">0.35</span></b></label>
+        <input type="range" id="hb-p" min="0" max="1" step="0.01" value="0.35" />
+        <div class="unit">情境里有没有一个"现在就做"的信号</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="hb-presetB" type="button">场景 B：手机在床头</button>
+      <button class="btn" id="hb-presetA" type="button">方案 A：书在枕边</button>
+      <button class="btn" id="hb-presetC" type="button">只下决心（M=0.90）</button>
+    </div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat j"><span>乘积 B = M·A·P</span><b id="hb-b">0.087</b><em id="hb-bnote">门槛 θ = 0.30</em></div>
+      <div class="stat c"><span>判定</span><b id="hb-judge">未跨过</b><em id="hb-judgenote">差 0.213</em></div>
+      <div class="stat a"><span>当前最低的一项</span><b id="hb-weak">提示 P=0.35</b><em>乘积里最薄的那片</em></div>
+      <div class="stat u"><span>只把最低项拉满后的 B</span><b id="hb-fix">0.248</b><em id="hb-fixnote">仍不够 / 够了</em></div>
+    </div>
+    <canvas class="chart" id="hb-map-canvas"></canvas>
+    <div class="hint"><i></i><span>看两条门槛线：实线是当前 P 下的行动线 <code class="k">M* = θ / (A·P)</code>，线上方（淡绿区）才会发生；虚线是 P=1 时的门槛线。圆点是当前状态——在淡绿区里就是"会发生"；在两条线之间，说明"只要把提示拉满就能发生"；在虚线下，光靠提示还不够。</span></div>
+  </div>
+</section>
+<section class="sec" id="hb-curve">
+  <div class="wrap">
+    <span class="sno">02 · 自动性渐近曲线</span>
+    <h2><code class="k">a(n) = A∞ (1 − e<sup>−n/τ</sup>)</code>：重复多少次，才"不用想"</h2>
+    <p class="sdek">把个人的自动性上限 <code class="k">A∞</code> 看作 100%，横轴是重复次数 <code class="k">n</code>。三个细线分别是 Lally 等（2010）报告的快端 18 次、中位 66 次、慢端 254 次（达到 95% 渐近线所需次数）；粗线是当前设定。拖动 <code class="k">t95</code> 与 <code class="k">n</code>，看圆点位置、50% 与 95% 两条参考线，以及"漏掉这一次"让自动性掉了多少。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>达到 95% 所需重复次数 t95 <b><span id="hb-t95Out">66</span> 次</b></label>
+        <input type="range" id="hb-t95" min="18" max="254" step="1" value="66" />
+        <div class="unit">对应 τ = t95 / ln 20；66 为 Lally 研究报告的中位数</div>
+      </div>
+      <div class="fld">
+        <label>已经重复了 n <b><span id="hb-nOut">30</span> 次</b></label>
+        <input type="range" id="hb-n" min="0" max="260" step="1" value="30" />
+        <div class="unit">重复次数，不是日历天数</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat u"><span>时间常数 τ</span><b id="hb-tau">22.03 次</b><em>t95 / ln 20</em></div>
+      <div class="stat j"><span>当前自动性 a(n)/A∞</span><b id="hb-auto">74.4%</b><em>1 − e^(−n/τ)</em></div>
+      <div class="stat a"><span>达到 50% 所需次数 t50</span><b id="hb-t50">15.3 次</b><em>τ · ln 2</em></div>
+      <div class="stat c"><span>漏掉这一次的代价</span><b id="hb-drop">1.19 个点</b><em>a(n) − a(n−1)，相对 A∞</em></div>
+    </div>
+    <canvas class="chart" id="hb-curve-canvas"></canvas>
+    <div class="hint"><i></i><span>看曲线形状：前段陡、后段平。从 50% 到 95%，重复次数要再乘约 4.3 倍（ln20 / ln2）——中段的缓慢不是失败，是渐近曲线本来的样子。把 n 拖到 66 附近，看"漏一天"的代价有多小；把 n 拖到 7 附近，再看同一个"漏一天"的代价。</span></div>
+  </div>
+</section>
+<section class="sec" id="hb-mc">
+  <div class="wrap">
+    <span class="sno">03 · 每天不一定做得到：凑满重复次数的日历天数</span>
+    <h2>3,000 条路径：<code class="k">E[T] = n / p</code>，漏一天与"每天只做到一半"的差别</h2>
+    <p class="sdek">每天真正执行的概率为 <code class="k">p</code>，要凑满 <code class="k">n</code> 次重复。用固定种子（<code class="k">20261224 + p×100×1000 + n×7</code>）模拟 3,000 条路径，记录每条路径耗掉的日历天数。直方图是模拟分布，竖线分别是精确期望 <code class="k">n/p</code>（红）与精确中位数（绿）。默认 <code class="k">p=0.80、n=40</code> 对应讲义表格里"期望 50.0 天、中位 50 天"那一行。</p>
+    <div class="ctl">
+      <div class="fld">
+        <label>每天执行概率 p <b><span id="hb-p3Out">0.80</span></b></label>
+        <input type="range" id="hb-p3" min="0.30" max="0.99" step="0.01" value="0.80" />
+        <div class="unit">状态、加班、出差都会把它往下拉</div>
+      </div>
+      <div class="fld">
+        <label>目标重复次数 n <b><span id="hb-n3Out">40</span> 次</b></label>
+        <input type="range" id="hb-n3" min="20" max="100" step="1" value="40" />
+        <div class="unit">与"重复"的口径一致，不是日历天数</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn main" id="hb-mc-run" type="button">换一组随机数</button>
+      <button class="btn ghost" id="hb-mc-reset" type="button">回到默认种子</button>
+    </div>
+    <div class="unit" id="hb-mc-seedNote" style="font-size:12px;color:var(--mut);margin-top:8px">当前：默认种子（与讲义数字一致）</div>
+    <div class="stats" style="margin-top:10px">
+      <div class="stat u"><span>模拟均值</span><b id="hb-mc-mean">50.0 天</b><em>3,000 条路径</em></div>
+      <div class="stat j"><span>模拟中位数</span><b id="hb-mc-med">50 天</b><em>一半路径比它快</em></div>
+      <div class="stat c"><span>模拟 90% 分位</span><b id="hb-mc-p90">55 天</b><em>较慢的那一成</em></div>
+      <div class="stat a"><span>精确期望 n / p</span><b id="hb-mc-exact">50.0 天</b><em>负二项分布</em></div>
+    </div>
+    <canvas class="chart" id="hb-mc-canvas"></canvas>
+    <div class="box" id="hb-mc-extra">精确中位数 50 天 · 精确 90% 分位 55 天 · 精确标准差 3.54 天。</div>
+    <div class="hint"><i></i><span>看分布的位置与宽度：均值与众数都在 n/p 附近，但右尾拖得更长（少数路径会拖很久）。把 p 从 0.90 拖到 0.50，看整座直方图整体右移近一倍——这就是"每天只做到一半"的真实代价；只漏一天，只是把分布右移 1 天而已。</span></div>
+  </div>
+</section>
+<section class="sec" id="hb-quiz">
+  <div class="wrap">
+    <span class="sno">04 · 三道检验题</span>
+    <h2>把公式代进去：即时判分，不提前泄露答案</h2>
+    <p class="sdek">与讲义第 7 节的三道题一致。填入数字后点"提交判分"，每题会给出对错与解析；答对 2 题及以上，下次讲抬一档。</p>
+
+    <div class="quiz-q">
+      <h3>第 1 题：用示意模型 B = M·A·P ≥ θ（θ = 0.30），M = 0.7、A = 0.6、P = 0.6。</h3>
+      <p>（a）当前的乘积 B 是多少？（b）保持 M、A 不变，P 至少要提高到多少才能越过门槛？</p>
+      <div class="ans">
+        <label>(a) B = <input type="number" id="qz-1a" step="0.001" inputmode="decimal" /></label>
+        <label>(b) P ≥ <input type="number" id="qz-1b" step="0.001" inputmode="decimal" /></label>
+        <span class="tail">保留三位小数</span>
+      </div>
+      <div class="verdict" id="qz-v1"></div>
+    </div>
+
+    <div class="quiz-q">
+      <h3>第 2 题：a(n) = A∞(1 − e<sup>−n/τ</sup>)，若达到 95% 渐近线需要 66 次重复。</h3>
+      <p>（a）时间常数 τ 是多少次？（b）达到 50% 渐近线需要多少次？</p>
+      <div class="ans">
+        <label>(a) τ = <input type="number" id="qz-2a" step="0.01" inputmode="decimal" /> 次</label>
+        <label>(b) t50 = <input type="number" id="qz-2b" step="0.01" inputmode="decimal" /> 次</label>
+        <span class="tail">保留两位小数</span>
+      </div>
+      <div class="verdict" id="qz-v2"></div>
+    </div>
+
+    <div class="quiz-q">
+      <h3>第 3 题：每天真正执行的概率 p = 0.8，希望凑满 n = 40 次重复。</h3>
+      <p>（a）所需日历天数的期望值是多少天？（b）若 p 降到 0.5，期望天数变成多少天？</p>
+      <div class="ans">
+        <label>(a) <input type="number" id="qz-3a" step="1" inputmode="decimal" /> 天</label>
+        <label>(b) <input type="number" id="qz-3b" step="1" inputmode="decimal" /> 天</label>
+        <span class="tail">E[T] = n / p</span>
+      </div>
+      <div class="verdict" id="qz-v3"></div>
+    </div>
+
+    <div class="row qz-bar">
+      <button class="btn main" id="qz-submit" type="button">提交判分</button>
+      <button class="btn ghost" id="qz-reset" type="button">清空重做</button>
+      <span class="qz-score" id="qz-score">尚未提交</span>
+    </div>
+  </div>
+</section>
