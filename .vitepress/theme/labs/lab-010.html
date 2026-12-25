@@ -1,0 +1,147 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="nnt-lab">
+  <span class="sno">01 · 需治数换算台</span>
+  <h2>降了 23%，100 个孩子到底少几个？</h2>
+  <p class="sdek">拖基线发生率 R₀ 和相对降幅 r：先看绝对降幅（百分点），再看它的倒数——要多少人照做才多拦住 1 个。</p>
+  <div class="concl"><b>一句话结论</b>默认是广州试验：基线 39.5%、相对降幅 23%，绝对降幅 9.1 个百分点，NNT ≈ 11 人——3 年里 11 个孩子每天多 40 分钟户外，才多拦住 1 个近视。</div>
+  <div class="ctl">
+    <div class="fld">
+      <label for="n-r0">基线 3 年发生率 R₀ <b id="n-r0v">39.5%</b></label>
+      <input type="range" id="n-r0" min="10" max="60" step="0.5" value="39.5">
+      <div class="unit">不干预时，3 年里近视的孩子占比，%</div>
+    </div>
+    <div class="fld">
+      <label for="n-r">相对降幅 r <b id="n-rv">23%</b></label>
+      <input type="range" id="n-r" min="5" max="40" step="1" value="23">
+      <div class="unit">干预后比例比原来低多少，%</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="n-p1" type="button">预设：广州试验 39.5% / 23%</button>
+    <button class="btn" id="n-p2" type="button">预设：上海试验 24.9% / 16%</button>
+    <button class="btn" id="n-p3" type="button">预设：低发学校 20% / 23%</button>
+    <button class="btn ghost" id="n-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat a"><span>绝对降幅 Δ</span><b id="n-arr">9.1 个百分点</b><em>R₀ × r × 100</em></div>
+    <div class="stat u"><span>每 100 个孩子少几个</span><b id="n-per100">9.1 个</b><em>就是绝对降幅的数字</em></div>
+    <div class="stat j"><span>需治数 NNT</span><b id="n-nnt">11.0 人</b><em>1 ÷ Δ（Δ 用小数）</em></div>
+    <div class="stat c" id="n-sj"><span>换算成一句话</span><b id="n-jd">约 11 人</b><em>多少人照做才多拦 1 个</em></div>
+  </div>
+  <canvas class="chart" id="n-cv" aria-label="需治数随基线发生率变化的曲线与当前点"></canvas>
+  <p class="hint"><i></i><span>看图：横轴是基线发生率 R₀，竖轴是需治数 NNT（人）。<b style="color:var(--jade)">玉绿曲线</b>是当前相对降幅下的 NNT，越往右下越小（越划算）；<b style="color:var(--amber)">圆点</b>是现在的位置，落在 60 人以上会贴顶标「&gt;60」。<span id="n-note">按这个基线，每 100 个孩子少 9.1 个近视；NNT ≈ 11 人。</span></span></p>
+</section>
+<section class="sec" id="dose-lab">
+  <span class="sno">02 · 光照剂量台</span>
+  <h2>阴天 2 小时 ≈ 晴天树荫 1 小时</h2>
+  <p class="sdek">拖每天的户外时长 t 与平均照度 E：剂量 D = 时长 × 照度，看它离 600,000 lux·分钟 这条参考线还有多远。</p>
+  <div class="concl"><b>一句话结论</b>默认：每天 120 分钟 × 5,000 lux = 600,000 lux·分钟，刚好压在参考线上；换成室内一整天 480 分钟 × 300 lux 只有 144,000，差四分之三。</div>
+  <div class="ctl">
+    <div class="fld">
+      <label for="d-t">每天户外时长 t <b id="d-tv">120 分钟</b></label>
+      <input type="range" id="d-t" min="0" max="480" step="10" value="120">
+      <div class="unit">一天在户外的累计分钟数</div>
+    </div>
+    <div class="fld">
+      <label for="d-e">平均照度 E <b id="d-ev">5,000 lux</b></label>
+      <input type="range" id="d-e" min="0" max="20000" step="250" value="5000">
+      <div class="unit">户外时段的平均亮度，lux</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="d-p1" type="button">预设：阴天操场 120 分钟 × 5,000</button>
+    <button class="btn" id="d-p2" type="button">预设：室内一整天 480 分钟 × 300</button>
+    <button class="btn" id="d-p3" type="button">预设：晴天树荫 60 分钟 × 10,000</button>
+    <button class="btn ghost" id="d-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat j" id="d-s1"><span>光照剂量 D（每天）</span><b id="d-d">600,000</b><em>lux·分钟 = t × E</em></div>
+    <div class="stat a"><span>占参考线（600,000）</span><b id="d-pct">100%</b><em>600,000–750,000 是文献里的量级</em></div>
+    <div class="stat u"><span>折合每周</span><b id="d-wk">420.0 万</b><em>lux·分钟/周（×7）</em></div>
+    <div class="stat j" id="d-s2"><span>离参考线</span><b id="d-gap">刚好压线</b><em>距 600,000 的差额</em></div>
+  </div>
+  <canvas class="chart" id="d-cv" aria-label="等剂量曲线：时长与照度的组合，曲线右上方为达标区"></canvas>
+  <p class="hint"><i></i><span>看图：横轴是户外时长 t（分钟），竖轴是平均照度 E（lux）。<b style="color:var(--jade)">玉绿曲线</b>上任意一点都是 600,000 lux·分钟；曲线<b style="color:var(--jade)">右上方（浅绿区）</b>是达标区，圆点是你现在的位置。<span id="d-note">现在是 120 分钟 × 5,000 lux = 600,000 lux·分钟，刚好压在线上。</span></span></p>
+</section>
+<section class="sec" id="time-lab">
+  <span class="sno">03 · 一天的时间账本</span>
+  <h2>每天 2 小时，从哪四段里凑出来</h2>
+  <p class="sdek">拖四段时间：课间、体育课、午休与放学后、上下学步行。合计先看每天够不够 120 分钟，再乘 7 天看每周离 840 分钟差多少。</p>
+  <div class="concl"><b>一句话结论</b>默认是一天 95 分钟（课间 20 + 体育 35 + 午休与放学后 20 + 步行 20），每周 665 分钟、11.1 小时，离 840 分钟还差 175 分钟——每天再挤约 25 分钟。</div>
+  <div class="ctl four">
+    <div class="fld">
+      <label for="t-a">课间累计 <b id="t-av">20 分钟</b></label>
+      <input type="range" id="t-a" min="0" max="80" step="5" value="20">
+      <div class="unit">走出教室的零碎时间</div>
+    </div>
+    <div class="fld">
+      <label for="t-b">体育课 / 大课间 <b id="t-bv">35 分钟</b></label>
+      <input type="range" id="t-b" min="0" max="80" step="5" value="35">
+      <div class="unit">学校排进课表的户外</div>
+    </div>
+    <div class="fld">
+      <label for="t-c">午休与放学后 <b id="t-cv">20 分钟</b></label>
+      <input type="range" id="t-c" min="0" max="120" step="5" value="20">
+      <div class="unit">回家前、小区里、公园里</div>
+    </div>
+    <div class="fld">
+      <label for="t-d">上下学步行 <b id="t-dv">20 分钟</b></label>
+      <input type="range" id="t-d" min="0" max="60" step="5" value="20">
+      <div class="unit">走路通勤的白天时段</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="t-p1" type="button">预设：现状 95 分钟</button>
+    <button class="btn" id="t-p2" type="button">预设：达标 120 分钟</button>
+    <button class="btn" id="t-p3" type="button">预设：学龄前 180 分钟</button>
+    <button class="btn ghost" id="t-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat j"><span>每天合计</span><b id="t-sum">95 分钟</b><em>四段相加</em></div>
+    <div class="stat u"><span>折合每周（×7）</span><b id="t-wk">11.1 小时</b><em>推荐是 14 小时 = 840 分钟</em></div>
+    <div class="stat a"><span>离 840 分钟 / 周</span><b id="t-gap">还差 175 分钟</b><em>摊到每天 = 缺口 ÷ 7</em></div>
+    <div class="stat c" id="t-sj"><span>判定</span><b id="t-jd">未达 120 分钟</b><em>120 中小学生 · 180 学龄前</em></div>
+  </div>
+  <canvas class="chart" id="t-cv" aria-label="一天户外时间的四段堆叠条形图与 120、180 分钟参考线"></canvas>
+  <p class="hint"><i></i><span>看图：一根横条是四段拼起来的一天；<b style="color:var(--amber)">琥珀虚线</b>是每天 120 分钟（每周 14 小时），<b style="color:var(--clay)">陶土虚线</b>是学龄前 180 分钟。横条越过虚线才算达标。<span id="t-note">距 840 分钟/周还差 175 分钟，也就是每天再挤约 25 分钟。</span></span></p>
+</section>
+<section class="sec" id="qz-lab">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>相对降幅和绝对降幅，分得清吗</h2>
+  <div class="concl"><b>一句话结论</b>三道题不考背公式，考的是 NNT = 1 ÷ 绝对降幅 会不会代、相对降幅与绝对降幅会不会分。</div>
+
+  <div class="quiz-q" id="q1">
+    <h3>1. 判断：某项干预把 3 年近视发生率从 40% 降到 30%。「发生率下降了 25%，所以每 100 个孩子少 25 个近视。」这种说法对吗？</h3>
+    <div class="ans">
+      <button class="btn" id="q1-yes" type="button">对</button>
+      <button class="btn" id="q1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="q1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="q2">
+    <h3>2. 选择：某校 3 年近视发生率约 20%，一项干预的相对降幅约 25%。每 100 个孩子大约少几个近视、需治数 NNT 约是多少？</h3>
+    <p>A. 少 5 个，NNT 约 20　　B. 少 25 个，NNT 约 4　　C. 少 20 个，NNT 约 5　　D. 少 4 个，NNT 约 25</p>
+    <div class="ans">
+      <button class="btn" id="q2-a" type="button">A</button>
+      <button class="btn" id="q2-b" type="button">B</button>
+      <button class="btn" id="q2-c" type="button">C</button>
+      <button class="btn" id="q2-d" type="button">D</button>
+    </div>
+    <div class="verdict" id="q2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="q3">
+    <h3>3. 简单计算：广州试验中，照旧组 3 年近视发生率 39.5%，加课组 30.4%。按 NNT = 1 ÷ 绝对降幅 的百分数口径，NNT 是多少？（保留整数）</h3>
+    <div class="ans"><input type="number" id="q3-in" min="1" max="200" step="1" inputmode="numeric" placeholder="人数"><span>人</span></div>
+    <div class="verdict" id="q3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交判分</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <p class="note">数值题容许 ±2% 误差。本讲仅供认知学习，不构成医疗建议；具体检查与干预请以眼科医生面诊为准。</p>
+</section>
