@@ -1,0 +1,143 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-lab">
+  <span class="sno">01 · 保障杠杆换算台</span>
+  <h2>100 万保额、300 元保费，1 元撬动多少</h2>
+  <p class="sdek">保障杠杆 = 保额 ÷ 年保费，也就是每 1 元保费能撬动多少保额。拖保额和年保费两个滑块，看杠杆、每万元保额年成本、盈亏平衡出险率怎么变；点预设对比几种常见类型的量级。</p>
+  <div class="concl"><b>一句话结论</b>默认 100 万元保额、300 元年保费：保障杠杆 3,333 倍，每万元保额一年 3 元，盈亏平衡出险率 0.030%。把年保费调到 3,000 元，杠杆立刻降到 333 倍——同样保额，保费越贵，越像储蓄而不是保障。</div>
+  <div class="ctl">
+    <div class="fld">
+      <label for="lv-s">保额 S <b id="lv-sv">100 万元</b></label>
+      <input type="range" id="lv-s" min="10" max="300" step="5" value="100">
+      <div class="unit">出险时最多赔多少（万元）</div>
+    </div>
+    <div class="fld">
+      <label for="lv-p">年保费 P <b id="lv-pv">300 元</b></label>
+      <input type="range" id="lv-p" min="50" max="8000" step="10" value="300">
+      <div class="unit">每年要交的保费（元）</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="lv-p1" type="button">预设：意外险（默认）</button>
+    <button class="btn" id="lv-p2" type="button">预设：百万医疗</button>
+    <button class="btn" id="lv-p3" type="button">预设：定期寿险</button>
+    <button class="btn" id="lv-p4" type="button">预设：重疾险</button>
+    <button class="btn ghost" id="lv-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat j"><span>保障杠杆 L</span><b id="lv-l">3,333 倍</b><em>保额 ÷ 年保费</em></div>
+    <div class="stat a"><span>每万元保额年成本</span><b id="lv-cost">3.0 元</b><em>年保费 ÷ (保额 ÷ 1 万)</em></div>
+    <div class="stat u"><span>每 100 元保费买到保额</span><b id="lv-per100">33.3 万元</b><em>100 ÷ 年保费 × 保额</em></div>
+    <div class="stat c"><span>盈亏平衡出险率 p*</span><b id="lv-pstar">0.030%</b><em>年保费 ÷ 保额，期望赔付 = 保费</em></div>
+  </div>
+  <canvas class="chart" id="lv-cv" aria-label="对数横轴上的横向条形图：意外险、百万医疗、定期寿险、重疾险、返还型与当前设置的保障杠杆对比"></canvas>
+  <p class="hint"><i></i><span>看图：横轴是保障杠杆（倍），采用对数刻度，每向右一格是 10 倍；<b style="color:var(--jade)">玉绿条</b>是当前滑块设置，<b style="color:var(--amber)">琥珀条</b>是四类预设的示意量级。条越长，越接近「用小钱挡大损失」；低于 10 倍偏储蓄。<span id="lv-note"></span></span></p>
+</section>
+<section class="sec" id="ev-lab">
+  <span class="sno">02 · 期望值天平</span>
+  <h2>交 300 元，期望拿回多少</h2>
+  <p class="sdek">期望赔付 = 出险概率 × 保额；净期望 = 期望赔付 − 年保费。拖三个滑块，看上图两条线哪条在上、交点（盈亏平衡出险率）在哪，以及每 1 元保费平均能拿回多少钱。</p>
+  <div class="concl"><b>一句话结论</b>默认每 10 万人一年 20 人出险（0.02%）、保额 100 万元、年保费 300 元：期望赔付 200 元，净期望 −100 元，每 1 元保费期望拿回 0.67 元。出险率升到 0.030%（每 10 万人 30 人）时期望赔付刚好等于保费，再多就「划算」，但那时保险公司也会重新定价。</div>
+  <div class="ctl three">
+    <div class="fld">
+      <label for="ev-p">出险人数 <b id="ev-pv">20 人 / 10 万</b></label>
+      <input type="range" id="ev-p" min="1" max="1000" step="1" value="20">
+      <div class="unit">一年里每 10 万人中出险的人数</div>
+    </div>
+    <div class="fld">
+      <label for="ev-s">保额 S <b id="ev-sv">100 万元</b></label>
+      <input type="range" id="ev-s" min="10" max="300" step="5" value="100">
+      <div class="unit">出险时赔付的金额（万元）</div>
+    </div>
+    <div class="fld">
+      <label for="ev-f">年保费 P <b id="ev-fv">300 元</b></label>
+      <input type="range" id="ev-f" min="50" max="8000" step="10" value="300">
+      <div class="unit">每年交的保费（元）</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="ev-p1" type="button">预设：意外型（默认）</button>
+    <button class="btn" id="ev-p2" type="button">预设：定寿型</button>
+    <button class="btn" id="ev-p3" type="button">预设：重疾型</button>
+    <button class="btn ghost" id="ev-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat j"><span>期望赔付 p × S</span><b id="ev-e">200 元</b><em>平均每年能赔回多少</em></div>
+    <div class="stat c"><span>净期望（期望赔付 − 保费）</span><b id="ev-net">−100 元</b><em>为负是保险的常态</em></div>
+    <div class="stat a"><span>每 1 元保费期望拿回</span><b id="ev-back">0.67 元</b><em>期望赔付 ÷ 年保费</em></div>
+    <div class="stat u"><span>盈亏平衡出险率 p*</span><b id="ev-pstar">0.030%</b><em>年保费 ÷ 保额</em></div>
+  </div>
+  <canvas class="chart" id="ev-cv" aria-label="期望赔付随出险人数上升的直线与年保费水平线，交点左侧期望赔付低于保费，右侧高于保费"></canvas>
+  <p class="hint"><i></i><span>看图：横轴是每 10 万人一年出险人数。<b style="color:var(--jade)">玉绿斜线</b>是期望赔付，<b style="color:var(--amber)">琥珀水平线</b>是年保费。两线交点是盈亏平衡点；交点左边<strong>期望赔付低于保费</strong>（负期望区），右边高于保费。<span id="ev-note"></span></span></p>
+</section>
+<section class="sec" id="pool-lab">
+  <span class="sno">03 · 大数法则池子</span>
+  <h2>同样 300 元保费，1 万人和 100 万人差在哪</h2>
+  <p class="sdek">固定出险率 0.02%、保额 100 万元、年保费 300 元，模拟一家保险公司经营 400 年：拖参保人数，看每年赔付率的直方图和「赔穿」年份占比怎么变。固定随机种子，结果可复现。</p>
+  <div class="concl"><b>一句话结论</b>默认 1 万人：一年收 300 万元保费、期望赔 200 万元，长期平均赔付率 66.7%；模拟 400 年这一次平均 70.2%、约 16% 的年份赔穿（理论 14.3%）——每年来 4 个出险就亏。把池子加到 100 万人，长期平均赔付率仍是 66.7%，理论亏损概率却降到几乎为零：大数法则只改波动，不改期望。</div>
+  <div class="ctl">
+    <div class="fld">
+      <label for="pool-n">参保人数 N <b id="pool-nv">1.0 万人</b></label>
+      <input type="range" id="pool-n" min="0" max="60" step="1" value="20">
+      <div class="unit">滑块按对数刻度变化：从 1,000 人到 100 万人</div>
+    </div>
+    <div class="fld">
+      <label for="pool-q">单年盈亏怎么算 <b>固定规则</b></label>
+      <div class="unit" style="padding-top:4px">年保费池 = 300 元 × N；赔款 = 出险人数 × 100 万元；赔款 &gt; 保费池 记为「赔穿」。出险人数按二项分布（泊松近似）抽样。</div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="pool-p1" type="button">预设：千人池</button>
+    <button class="btn" id="pool-p2" type="button">预设：万人池（默认）</button>
+    <button class="btn" id="pool-p3" type="button">预设：十万人池</button>
+    <button class="btn" id="pool-p4" type="button">预设：百万人池</button>
+    <button class="btn ghost" id="pool-reset" type="button">重置</button>
+  </div>
+  <div class="stats">
+    <div class="stat u"><span>每年保费池</span><b id="pool-prem">300.0 万元</b><em>300 元 × 参保人数</em></div>
+    <div class="stat j"><span>平均赔付率（模拟）</span><b id="pool-mean">66.7%</b><em>赔款 ÷ 保费，理论恒为 66.7%</em></div>
+    <div class="stat a"><span>赔付率 90% 分位</span><b id="pool-q90">133%</b><em>400 年里 90% 的年份不超过它</em></div>
+    <div class="stat c"><span>赔穿年份占比（模拟）</span><b id="pool-ruin">14.0%</b><em id="pool-theory">理论值 14.3%</em></div>
+  </div>
+  <canvas class="chart" id="pool-cv" aria-label="400 年赔付率直方图，陶土虚线标出 100% 赔穿线，玉绿虚线标出平均赔付率 66.7%"></canvas>
+  <p class="hint"><i></i><span>看图：横轴是单年赔付率（赔款 ÷ 保费），纵轴是 400 年里落在该区间的年份数。<b style="color:var(--clay)">陶土虚线</b>是 100% 赔穿线，右侧的柱子就是亏损年份；<b style="color:var(--jade)">玉绿虚线</b>是平均赔付率 66.7%。池子越小，柱子越分散、越过陶土线的年份越多；池子越大，柱子越向 66.7% 收拢。<span id="pool-hintnote"></span></span></p>
+</section>
+<section class="sec" id="qz-lab">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>「负期望」和「不划算」是一回事吗</h2>
+  <div class="concl"><b>一句话结论</b>三道题不考背结论：考「负期望为什么仍可能理性」、先给谁配保障，以及会不会用保额除以年保费算杠杆。</div>
+
+  <div class="quiz-q" id="q1">
+    <h3>1. 判断：一份保险的期望赔付低于保费（期望值为负），所以理性的人都不该买。这句话对吗？</h3>
+    <div class="ans">
+      <button class="btn" id="q1-yes" type="button">对</button>
+      <button class="btn" id="q1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="q1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="q2">
+    <h3>2. 选择：一个普通家庭预算有限，想先配基础保障，下面哪种顺序最合理？</h3>
+    <p>A. 先给未成年子女买高额返还型教育金，主要收入来源暂时不配　　B. 先给主要收入来源配足意外险、定期寿险和百万医疗，再考虑其他成员与储蓄型　　C. 先把手机碎屏险、航班延误险配齐，因为这些最常见　　D. 只买杠杆最高的那一款，其他都不用看</p>
+    <div class="ans">
+      <button class="btn" id="q2-a" type="button">A</button>
+      <button class="btn" id="q2-b" type="button">B</button>
+      <button class="btn" id="q2-c" type="button">C</button>
+      <button class="btn" id="q2-d" type="button">D</button>
+    </div>
+    <div class="verdict" id="q2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="q3">
+    <h3>3. 简单计算：一款一年期意外险保额 80 万元，年保费 240 元。按本讲公式，它的保障杠杆是多少倍？（填整数，保留到个位）</h3>
+    <div class="ans"><input type="number" id="q3-in" min="0" step="1" inputmode="numeric" placeholder="整数"></div>
+    <div class="verdict" id="q3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交判分</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <p class="note">数值题容许 ±2% 误差。本讲仅供认知学习，不构成投资建议。</p>
+</section>
