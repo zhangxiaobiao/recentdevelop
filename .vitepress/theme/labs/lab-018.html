@@ -1,0 +1,179 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-effect">
+  <span class="sno">01 · 效应量换算台</span>
+  <h2>两组差 6 分钟，到底算大还是算小</h2>
+  <p class="sdek">同样是「奖励组的自发练习少了 6 分钟」，在波动大的班里不算什么，在波动小的班里就很扎眼。拖一拖两组的平均值和标准差，看效应量 d 与胜出概率怎么变。</p>
+  <div class="concl"><b>一句话结论</b>默认：未奖励组每周自愿练习 60 分钟，奖励组 54 分钟，标准差 15 分钟 → 效应量 d = −0.40，随机各抽一人奖励组胜出 38.9%，两组分布仍有 84.1% 重叠。效应量不是「换了个人」，只是平均挪了不到半个标准差。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="ef-m1">未奖励组均值 M₁ <b id="ef-m1v">60 分钟</b></label>
+      <input type="range" id="ef-m1" min="30" max="90" step="1" value="60">
+      <div class="unit">没有外加奖励时，孩子每周自愿练习的分钟数</div>
+    </div>
+    <div class="fld">
+      <label for="ef-m2">奖励组均值 M₂ <b id="ef-m2v">54 分钟</b></label>
+      <input type="range" id="ef-m2" min="30" max="90" step="1" value="54">
+      <div class="unit">有奖励时同一件事的分钟数；比 M₁ 低就是被挤出</div>
+    </div>
+    <div class="fld">
+      <label for="ef-s">标准差 s <b id="ef-sv">15 分钟</b></label>
+      <input type="range" id="ef-s" min="4" max="30" step="1" value="15">
+      <div class="unit">孩子们本来上下差多少；s 越大，同样的差显得越小</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat u"><span>均值差 M₂ − M₁</span><b id="ef-s1">−6 分钟</b><em>奖励组减去未奖励组</em></div>
+    <div class="stat a"><span>效应量 d = (M₂ − M₁) / s</span><b id="ef-s2">−0.40</b><em>差了几个标准差，无单位</em></div>
+    <div class="stat c"><span>随机各抽一人，奖励组胜出概率 P</span><b id="ef-s3">38.9%</b><em>P = Φ(d / √2)</em></div>
+    <div class="stat j"><span>两组分布重叠比例</span><b id="ef-s4">84.1%</b><em>重叠越高，越不能拿平均预测某个孩子</em></div>
+  </div>
+
+  <canvas class="chart" id="ef-chart" aria-label="未奖励组与奖励组的分数分布曲线与重叠面积"></canvas>
+  <div class="hint"><i></i><span>两条曲线分别是两组人的分数分布，虚线是各自平均。琥珀色是两条曲线重叠的部分：默认 d = −0.40 时，重叠占 84.1%，说明「被奖励的孩子都不爱画了」是误读，真实含义是整组平均往左挪了一点点。</span></div>
+
+  <div class="row">
+    <button class="btn" id="ef-p1" type="button">参与奖励 d = −0.40</button>
+    <button class="btn" id="ef-p2" type="button">口头表扬 d = +0.33</button>
+    <button class="btn" id="ef-p3" type="button">完成奖励 d = −0.36</button>
+    <button class="btn" id="ef-p4" type="button">没有差别 d = 0</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="ef-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-reward">
+  <span class="sno">02 · 奖励类型对照台</span>
+  <h2>同样是给奖励，哪一种在削弱，哪一种在增强</h2>
+  <p class="sdek">来自 Deci、Koestner 和 Ryan（1999）对 128 项实验的元分析。换一换「用哪把尺子」，看每类奖励的效应量 d；柱子向左（陶土色）是低于对照组，向右（玉绿）是高于对照组。</p>
+  <div class="concl"><b>一句话结论</b>默认「自由选择行为」这把尺：参与奖励 −0.40、完成奖励 −0.36、表现奖励 −0.28（都在削弱，随机各抽一人的胜出概率约 38.9%–42.2%）；口头表扬是 +0.33，方向相反。换成「自述兴趣」这把尺，负值变小（−0.15、−0.17），但方向没变。</div>
+
+  <div class="ctl one">
+    <div class="fld">
+      <label for="rw-out">看哪一把尺子</label>
+      <select id="rw-out">
+        <option value="free" selected>自由选择行为（没人看着时，还愿不愿意继续做）</option>
+        <option value="self">自述兴趣（自己说有多喜欢）</option>
+        <option value="both">两把尺子一起看</option>
+      </select>
+      <div class="unit">同一份元分析里，两种测量给出的效应量不同</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat c"><span id="rw-l1">参与奖励 d（自由选择行为）</span><b id="rw-s1">−0.40</b><em>「只要来上课就给」这一类</em></div>
+    <div class="stat a"><span>随机各抽一人，该组胜出概率</span><b id="rw-s2">38.9%</b><em>P = Φ(d / √2)</em></div>
+    <div class="stat j"><span>两组分布重叠</span><b id="rw-s3">84.1%</b><em>效应量小到中等</em></div>
+    <div class="stat u"><span id="rw-l4">口头表扬对照 d</span><b id="rw-s4">+0.33</b><em>方向与物质奖励相反</em></div>
+  </div>
+
+  <canvas class="chart" id="rw-chart" aria-label="不同奖励类型对内在动机的效应量条形图"></canvas>
+  <div class="hint"><i></i><span>横轴是效应量 d：0 是对照组水平，向左是低于对照组，向右是高于对照组。「两把尺子一起看」时，每组两根柱：深色是自由选择行为，浅色是自述兴趣；表现奖励在自述兴趣上没有报告效应量，所以只画一根。</span></div>
+
+  <div class="row">
+    <button class="btn" id="rw-p1" type="button">自由选择行为</button>
+    <button class="btn" id="rw-p2" type="button">自述兴趣</button>
+    <button class="btn" id="rw-p3" type="button">两把尺子一起看</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="rw-reset" type="button">重置</button>
+  </div>
+  <div class="note">数据来源：Deci, Koestner &amp; Ryan (1999), Psychological Bulletin, 125(6), 627–668。另有两类未画进图里：意外奖励（没提前说、事后才给）未见削弱；「任务本来就无聊」时奖励的负效应不成立（见讲义第 6 节）。</div>
+</section>
+<section class="sec" id="lv-needs">
+  <span class="sno">03 · 兴趣班三问体检</span>
+  <h2>续报之前，先看三个需要哪一项缺了</h2>
+  <p class="sdek">自我决定论认为，内在动机靠三样东西托着：自主（我自己选的）、胜任（我做得到）、归属（这里有人）。按孩子最近半年的情况各选一句，看最该先补哪一项。这不是量表，只是把三个需要摆到台面上。</p>
+  <div class="concl"><b>一句话结论</b>默认「自己挑、有进步、有同伴」：三项都够，先不用动。只要有一项长期是 0，先补最缺的那一项，再谈续不续——而不是加码奖励。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="nd-auto">自主：这堂课是谁的主意</label>
+      <select id="nd-auto">
+        <option value="2" selected>孩子自己挑的，现在还想继续</option>
+        <option value="1">商量着定的，谈不上多喜欢</option>
+        <option value="0">大人定的，孩子一直不太情愿</option>
+      </select>
+      <div class="unit">孩子有没有「是我选的」的感觉</div>
+    </div>
+    <div class="fld">
+      <label for="nd-comp">胜任：最近半年在这里的体验</label>
+      <select id="nd-comp">
+        <option value="2" selected>常有「我做得到」的时刻，进步看得见</option>
+        <option value="1">有时跟得上，有时吃力</option>
+        <option value="0">总被比较、总被纠正，很少觉得我行</option>
+      </select>
+      <div class="unit">不是看考到几级，是看孩子自己觉得行不行</div>
+    </div>
+    <div class="fld">
+      <label for="nd-belong">归属：这里有没有他喜欢的人</label>
+      <select id="nd-belong">
+        <option value="2" selected>有好朋友，或很喜欢这里的老师</option>
+        <option value="1">有几个说得上话的同学</option>
+        <option value="0">基本没有，上完就走</option>
+      </select>
+      <div class="unit">同伴和老师，是兴趣班最容易被忽略的那一半</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>自主</span><b id="nd-s1">2 / 2</b><em>是我选的</em></div>
+    <div class="stat a"><span>胜任</span><b id="nd-s2">2 / 2</b><em>我做得到</em></div>
+    <div class="stat u"><span>归属</span><b id="nd-s3">2 / 2</b><em>这里有人</em></div>
+    <div class="stat c"><span>最该先补的一项</span><b id="nd-s4">先不用动</b><em>仅作提示，不是诊断</em></div>
+  </div>
+
+  <canvas class="chart" id="nd-chart" aria-label="自主、胜任、归属三个需要的得分条"></canvas>
+  <div class="advice" id="nd-advice">三项都够：暂时不用动。续报前只问一句「下学期还想不想去」就够了。</div>
+  <div class="hint"><i></i><span>每项两格：两格都亮是 2 分，亮一格是 1 分，两格都空是 0 分。这套三问依据自我决定论（Ryan &amp; Deci, 2000）整理，只作家庭内部的谈话脚手架。</span></div>
+
+  <div class="row">
+    <button class="btn" id="nd-p1" type="button">自己挑 · 有进步 · 有同伴</button>
+    <button class="btn" id="nd-p2" type="button">家长定 · 考级压 · 没同伴</button>
+    <button class="btn" id="nd-p3" type="button">还有兴趣 · 进步慢 · 缺同伴</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="nd-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：事先约定的物质奖励会不会让人更爱做；效应量怎样翻成「随机各抽一人谁胜出」；以及用 d 反推原始分数差。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：一个本来就爱画画的孩子，家长和他事先说好「画一张给 10 元」，通常比不说好更能让他长期爱画。这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：某元分析发现，被奖励组在自由选择时继续做该活动的意愿比对照组低 d = −0.40。从两组各随机抽一个孩子，被奖励组那个更愿意继续的概率最接近哪一个？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 25%</button>
+      <button class="btn" id="qz2-b" type="button">B. 39%</button>
+      <button class="btn" id="qz2-c" type="button">C. 50%</button>
+      <button class="btn" id="qz2-d" type="button">D. 61%</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：同一元分析中，完成奖励组在「自述兴趣」上比对照组低 d = −0.17。若对照组分数的标准差是 10 分，完成奖励组的平均分比对照组低多少分？</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="0.1" min="0" max="100" inputmode="decimal" aria-label="填写分数">
+      <span>分</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+</section>
