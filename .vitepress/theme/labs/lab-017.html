@@ -1,0 +1,185 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-luck">
+  <span class="sno">01 · 纯运气留存台</span>
+  <h2>1000 只基金里，纯运气能留下几只「连续冠军」</h2>
+  <p class="sdek">每年排名互不相关时，单年进入前 q% 的概率就是 q。拖一拖档位、年数和起始只数，看纯运气下连续 N 年留在里面的比例 P = q^N 与期望只数怎么变。</p>
+  <div class="concl"><b>一句话结论</b>默认 1000 只基金、前 25%、连续 3 年：纯运气下只剩 1.56%，约 15.6 只；连续 5 年都排前 50% 也还有约 31 只。「连续几年排前面」没有想象中稀缺，稀不稀缺取决于分母。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="lk-q">目标档位：前 q% <b id="lk-qv">25%</b></label>
+      <input type="range" id="lk-q" min="5" max="50" step="5" value="25">
+      <div class="unit">q 越小，档位越窄（前 10% 比前 50% 难进得多）</div>
+    </div>
+    <div class="fld">
+      <label for="lk-n">连续年数 N <b id="lk-nv">3 年</b></label>
+      <input type="range" id="lk-n" min="1" max="10" step="1" value="3">
+      <div class="unit">N 年都留在同一档位（含第 1 年）</div>
+    </div>
+    <div class="fld">
+      <label for="lk-count">起始基金只数</label>
+      <select id="lk-count">
+        <option value="100">100 只</option>
+        <option value="500">500 只</option>
+        <option value="1000" selected>1000 只</option>
+        <option value="5000">5000 只</option>
+        <option value="10000">10000 只</option>
+      </select>
+      <div class="unit">分母越大，纯运气造出的「连续冠军」越多</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>单年进入该档位的概率 q</span><b id="lk-s1">25%</b><em>等于该档位占全部的比例</em></div>
+    <div class="stat a"><span>连续 N 年都留在该档位的比例 P</span><b id="lk-s2">1.56%</b><em>P = q × q × … × q（N 个）</em></div>
+    <div class="stat c"><span>期望只数 = 起始只数 × P</span><b id="lk-s3">15.6 只</b><em>四舍五入到一位小数</em></div>
+    <div class="stat u"><span id="lk-l4">首年 250 只里，次年仍在的期望</span><b id="lk-s4">62.5 只</b><em>已知今年在前 q%，明年仍在前 q% 的概率就是 q</em></div>
+  </div>
+
+  <canvas class="chart" id="lk-chart" aria-label="纯运气下每年仍在档位里的期望只数柱状图"></canvas>
+  <div class="hint"><i></i><span>纵轴是对数刻度：每往下一格是 10 倍。琥珀虚线是「只剩 1 只」；柱子低于 0.01 只时画在底部并标「≈0」。第 1 根柱是起始就排进前 q% 的只数。</span></div>
+
+  <div class="row">
+    <button class="btn" id="lk-p1" type="button">前 25% × 3 年</button>
+    <button class="btn" id="lk-p2" type="button">前 10% × 2 年</button>
+    <button class="btn" id="lk-p3" type="button">前 50% × 5 年</button>
+    <button class="btn" id="lk-p4" type="button">前 50% × 10 年</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="lk-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-surv">
+  <span class="sno">02 · 幸存者的账本</span>
+  <h2>把差基金清盘之后，榜单平均成绩被抬高了几个点</h2>
+  <p class="sdek">1000 只基金、10 年、固定随机种子（20261229）。每只基金的真实能力不同（能力差距 h 越大，强者越多赚），每年再叠加同样的波动并扣掉费率；累计净值跌破清盘线的基金退出榜单。左边看全体，右边看「活下来的」。</p>
+  <div class="concl"><b>一句话结论</b>默认能力差距 3%、年费率 1.2%、年波动 12%、累计亏 25% 清盘：10 年后只剩 438 只，全体平均年化 −2.27%，现存榜平均 +1.93%，被抬高 4.20 个百分点。幸存者偏差不是小数，它能把负数变成正数。</div>
+
+  <div class="ctl two">
+    <div class="fld">
+      <label for="sv-h">真本事差距 h（%/年）<b id="sv-hv">3.0%</b></label>
+      <input type="range" id="sv-h" min="0" max="8" step="0.5" value="3">
+      <div class="unit">每只基金真实超额收益的标准差；0 = 谁也没有真本事</div>
+    </div>
+    <div class="fld">
+      <label for="sv-f">年费率 f（%/年）<b id="sv-fv">1.2%</b></label>
+      <input type="range" id="sv-f" min="0.2" max="2" step="0.1" value="1.2">
+      <div class="unit">每年从收益里直接扣掉，所有人都一样</div>
+    </div>
+    <div class="fld">
+      <label for="sv-sig">年波动 σ（%/年）<b id="sv-sv">12%</b></label>
+      <input type="range" id="sv-sig" min="8" max="20" step="1" value="12">
+      <div class="unit">每年的运气噪声，也是多数年份排名变动的主因</div>
+    </div>
+    <div class="fld">
+      <label for="sv-cut">清盘线（累计亏损到多少就退出）</label>
+      <select id="sv-cut">
+        <option value="0.8">累计亏 20%</option>
+        <option value="0.75" selected>累计亏 25%</option>
+        <option value="0.65">累计亏 35%</option>
+        <option value="0.55">累计亏 45%</option>
+      </select>
+      <div class="unit">退出后的基金不再出现在「现存榜单」里</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>10 年后现存只数</span><b id="sv-s1">438 只</b><em>占 1000 只的比例见右</em></div>
+    <div class="stat u"><span>全体 1000 只平均年化</span><b id="sv-s2">−2.27%</b><em>含已清盘基金的真实结果</em></div>
+    <div class="stat c"><span>现存榜平均年化</span><b id="sv-s3">+1.93%</b><em>只算活到第 10 年的基金</em></div>
+    <div class="stat a"><span>现存榜比全体高多少</span><b id="sv-s4">+4.20 个百分点</b><em>这部分就是幸存者偏差</em></div>
+  </div>
+
+  <canvas class="chart" id="sv-chart" aria-label="全体与现存基金平均年化随年份变化折线图"></canvas>
+  <div class="hint"><i></i><span>横轴是年数，纵轴是到该年为止的平均年化收益。两条线起点接近，随着亏钱的基金被清盘，只剩活人的那条（陶土色）越走越高；两条线之间的差距就是「榜单比现实好看」的部分。</span></div>
+
+  <div class="row">
+    <button class="btn" id="sv-p1" type="button">默认</button>
+    <button class="btn" id="sv-p2" type="button">低费率宽基</button>
+    <button class="btn" id="sv-p3" type="button">高费率主动</button>
+    <button class="btn" id="sv-p4" type="button">严清盘线</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="sv-reset" type="button">重置</button>
+  </div>
+  <div class="note">模拟用固定种子生成能力与每年的运气，只用于演示机制；数字不是对任何真实产品的业绩预测。</div>
+</section>
+<section class="sec" id="lv-regress">
+  <span class="sno">03 · 冠军的下一站</span>
+  <h2>去年前 10% 的基金，今年平均落到第几百分位</h2>
+  <p class="sdek">同一批 1000 只基金的两年排名散点。横轴是去年排名百分位（越高越靠前），纵轴是今年排名百分位。调一调能力差距与波动，看排名相关性（拟合线斜率）和前后 10% 的下一站怎么变。</p>
+  <div class="concl"><b>一句话结论</b>默认能力差距 4%、年波动 12%：排名相关系数 0.13，去年前 10% 的基金今年平均掉到第 54.6 百分位（去年是 95），去年后 10% 回升到 45.5；去年前 25% 今年仍在前 25% 的只有 32.4%（纯运气是 25%）。均值回归不是能力消失，是噪声每年重新洗牌。</div>
+
+  <div class="ctl two">
+    <div class="fld">
+      <label for="rg-h">真本事差距 h（%/年）<b id="rg-hv">4.0%</b></label>
+      <input type="range" id="rg-h" min="0" max="8" step="0.5" value="4">
+      <div class="unit">能力差距越大，实线越陡，排名越能延续</div>
+    </div>
+    <div class="fld">
+      <label for="rg-sig">年波动 σ（%/年）<b id="rg-sv">12%</b></label>
+      <input type="range" id="rg-sig" min="8" max="20" step="1" value="12">
+      <div class="unit">波动越大，噪声越多，点云越往一团散</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>排名相关系数（= 拟合线斜率）</span><b id="rg-s1">0.13</b><em>0 = 两年名次毫无关系</em></div>
+    <div class="stat a"><span>去年前 10% → 今年平均分位</span><b id="rg-s2">54.6</b><em>满分 100；去年这批平均约 95</em></div>
+    <div class="stat c"><span>去年后 10% → 今年平均分位</span><b id="rg-s3">45.5</b><em>去年这批平均约 5</em></div>
+    <div class="stat u"><span>去年前 25% → 今年仍在前 25%</span><b id="rg-s4">32.4%</b><em>纯运气基准是 25%</em></div>
+  </div>
+
+  <canvas class="chart tall" id="rg-chart" aria-label="去年与今年排名百分位散点图与拟合线"></canvas>
+  <div class="hint"><i></i><span>每点是一只基金：玉绿是其余基金，琥珀是去年前 10%，陶土是去年后 10%。虚线是「名次完全不变」，实线是拟合线；点云贴着虚线才叫排名稳定，贴着水平中线（50）则是彻底洗牌。默认状态下，两头都在往中间靠。</span></div>
+
+  <div class="row">
+    <button class="btn" id="rg-p1" type="button">默认</button>
+    <button class="btn" id="rg-p2" type="button">全是运气</button>
+    <button class="btn" id="rg-p3" type="button">强者恒强</button>
+    <button class="btn" id="rg-p4" type="button">高波动</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="rg-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：连续排名能否单独证明能力、纯运气基准的只数换算、以及连续 4 年前 25% 的纯运气概率。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：一只基金连续 3 年排同类前 25%，仅凭这一条就能断定经理有真本事。这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：1000 只基金，如果每年排名纯靠运气，连续 5 年都排在前 50% 的期望只数最接近哪一个？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 1 只</button>
+      <button class="btn" id="qz2-b" type="button">B. 31 只</button>
+      <button class="btn" id="qz2-c" type="button">C. 125 只</button>
+      <button class="btn" id="qz2-d" type="button">D. 250 只</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：纯运气下每年有 25% 的概率进入前 25%。一只基金连续 4 年都排进前 25% 的概率是多少？（百分数，保留两位小数）</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="0.01" min="0" max="100" inputmode="decimal" aria-label="填写百分数">
+      <span>%</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+</section>

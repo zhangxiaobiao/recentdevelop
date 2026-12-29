@@ -47,6 +47,9 @@ import { mountLab as mount015 } from './lab-015.js'
 import './lab-016.css'
 import html016 from './lab-016.html?raw'
 import { mountLab as mount016 } from './lab-016.js'
+import './lab-017.css'
+import html017 from './lab-017.html?raw'
+import { mountLab as mount017 } from './lab-017.js'
 
 export interface LabEntry {
   html: string
@@ -72,4 +75,5 @@ export const labs: Record<string, LabEntry> = {
   '014': { html: html014, mount: mount014 },
   '015': { html: html015, mount: mount015 },
   '016': { html: html016, mount: mount016 },
+  '017': { html: html017, mount: mount017 },
 }
