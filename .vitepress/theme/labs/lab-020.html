@@ -1,0 +1,182 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-run">
+  <span class="sno">01 · 应急金月数换算台</span>
+  <h2>同样 12 万、同样月花 1.8 万，能撑的月数能差出一倍</h2>
+  <p class="sdek">拖一拖四个滑块：当天能取的现金、上月总花销、其中砍不掉的必要支出、断收后每月仍会进来的钱。看「朴素算法」和「真缺口算法」差出多少。</p>
+  <div class="concl"><b>一句话结论</b>默认：现金 12 万、上月花 1.8 万、砍不掉 1.2 万、断收后每月进账 2,300 元 → 朴素算法 6.7 个月，真缺口 9,700 元，能撑 12.4 个月。把砍不掉的改成 1.7 万、进账归零（同一笔存款、同样花销），只剩 7.1 个月。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="em-a">当天能取的钱 A<b id="em-va">120,000 元</b></label>
+      <input type="range" id="em-a" min="0" max="300000" step="5000" value="120000">
+      <div class="unit">活期、货币基金这类</div>
+    </div>
+    <div class="fld">
+      <label for="em-s">上月总花销 S<b id="em-vs">18,000 元</b></label>
+      <input type="range" id="em-s" min="5000" max="40000" step="500" value="18000">
+      <div class="unit">包含外卖、旅游等可选项</div>
+    </div>
+    <div class="fld">
+      <label for="em-e">其中砍不掉的 E<b id="em-ve">12,000 元</b></label>
+      <input type="range" id="em-e" min="3000" max="35000" step="500" value="12000">
+      <div class="unit">房贷、吃饭、保费、已签的托育学费</div>
+    </div>
+    <div class="fld">
+      <label for="em-i">断收后每月进账 I<b id="em-vi">2,300 元</b></label>
+      <input type="range" id="em-i" min="0" max="15000" step="100" value="2300">
+      <div class="unit">失业保险金、另一份收入、租金</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat c"><span>朴素算法 A ÷ 总花销</span><b id="em-s1">6.7 个月</b><em>多数人算到这一步就停了</em></div>
+    <div class="stat a"><span>每月真缺口 G = E − I</span><b id="em-s2">9,700 元</b><em>每月要从存款里挖走的钱</em></div>
+    <div class="stat j"><span>真月数 M = A ÷ G</span><b id="em-s3">12.4 个月</b><em>撑得住的月数</em></div>
+    <div class="stat u"><span>对照 6 个月</span><b id="em-s4">多 6.4 个月</b><em>6 个月 ≈ 覆盖七成失业者</em></div>
+  </div>
+
+  <canvas class="chart" id="em-chart" aria-label="0 到 24 个月的时间条：实心段是真正能撑的月数，虚线是朴素算法算出的月数，另有 6 个月参考线"></canvas>
+  <div class="hint"><i></i><span>整条是 24 个月。玉绿色实心段是能撑的月数（虚线框是 6 个月参考线）；陶土色虚竖线是「存款 ÷ 总花销」算出来的朴素月数。实心段比虚竖线长多少，就是「把砍得掉的开销停掉、把能领的钱领上」多出来的那几个月。</span></div>
+
+  <div class="advice" id="em-advice">12.4 个月：账面很稳，能盖住七成以上的失业时长。接下来要盯的是现金代价——超过 9 个月后，每多留 1 个月就等于按「月缺口 × 利差」付保费；可只把超出部分放进桶 2 的短债或定期，既不卖长期资产，也不全躺在活期里。</div>
+
+  <div class="row">
+    <button class="btn" id="em-b1" type="button">甲：能砍 6,000、有失业金</button>
+    <button class="btn" id="em-b2" type="button">乙：同存款同花销、砍不动</button>
+    <button class="btn" id="em-b3" type="button">几乎没缓冲：2 万元</button>
+    <button class="btn" id="em-b4" type="button">两份收入都在：进账 6,000</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="em-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-dur">
+  <span class="sno">02 · 失业时长分布台</span>
+  <h2>6 个月不是标准答案：它只盖住约七成的人</h2>
+  <p class="sdek">拖动「我的应急月数」，看它折成几周、落在失业时长的哪一档，以及能覆盖多少失业者。数据是美国劳工统计局 2026 年 11 月的家庭调查（季调）。</p>
+  <div class="concl"><b>一句话结论</b>默认 6 个月 ≈ 26.1 周 → 覆盖约 72% 的失业者；中位失业时长 12.2 周（2.8 个月）只覆盖约五成，而 27 周以上还占 28%。6 个月盖住的是「七成」，不是「全部」。</div>
+
+  <div class="ctl one">
+    <div class="fld">
+      <label for="du-m">我的应急月数 M<b id="du-vm">6.0 个月</b></label>
+      <input type="range" id="du-m" min="1" max="12" step="0.5" value="6">
+      <div class="unit">按第 01 台算出的 M，或随手估一个数</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat a"><span>折合多少周</span><b id="du-s1">26.1 周</b><em>1 个月按 4.345 周折算</em></div>
+    <div class="stat j"><span>能覆盖的失业者</span><b id="du-s2">约 72%</b><em>失业时长在这周数以内的人</em></div>
+    <div class="stat u"><span>落在哪一档</span><b id="du-s3">15–26 周档</b><em>5 周内 / 5–14 / 15–26 / 27 周以上</em></div>
+    <div class="stat c"><span>离「七成」还差</span><b id="du-s4">已经够了</b><em>6 个月 ≈ 72%</em></div>
+  </div>
+
+  <canvas class="chart sm" id="du-chart" aria-label="四档失业时长占比柱状图：5 周以内 27.9%、5 到 14 周 27.2%、15 到 26 周 16.9%、27 周以上 28.0%，并标出我的月数所对应的周数"></canvas>
+  <div class="hint"><i></i><span>横轴是失业周数，柱子是每一档占全部失业者的比例；淡绿覆盖区是「我的月数能覆盖到」的范围，竖线是当前位置。27 周以上是开口档（里面还有更长的），所以公开表里不再细分：超过 26 周以后，读数只给「至少 72%」。</span></div>
+
+  <div class="advice" id="du-advice">6.0 个月 ≈ 26.1 周，覆盖约 72% 的失业者：能盖住「半年内找到工作」的七成，剩下近三成（27 周以上，占 28%）盖不住。想盖住长尾，只能靠更长月数或更低月供；想盖住中位数，2.8 个月就够一半人。</div>
+
+  <div class="row">
+    <button class="btn" id="du-b1" type="button">中位：2.8 个月</button>
+    <button class="btn" id="du-b2" type="button">6 个月</button>
+    <button class="btn" id="du-b3" type="button">9 个月</button>
+    <button class="btn" id="du-b4" type="button">12 个月</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="du-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：美国劳工统计局家庭调查（Current Population Survey），2026 年 11 月，季调；5 周以内 27.9%、5–14 周 27.2%、15–26 周 16.9%、27 周以上 28.0%；中位 12.2 周、平均 27.4 周。档内覆盖率按均匀分摊插值估算，仅用于演示，不作为预测。</div>
+</section>
+<section class="sec" id="lv-drag">
+  <span class="sno">03 · 现金拖累与借款代价</span>
+  <h2>多留半年的钱，一年「少赚」多少；不备，又要多付多少</h2>
+  <p class="sdek">多留现金不是亏，是要算清代价。用 1928–2025 年美国长期数据里股票与 3 个月国库券的年化差（6.65 个百分点）当参照，再和「急用时借一年」的利息比一比。</p>
+  <div class="concl"><b>一句话结论</b>默认：每月缺口 1 万元、多留 6 个月 → 占用 6 万元，每年拖累约 3,990 元（10 年复利差约 5.42 万元）；而急用时借 6 万元一年、按示例年化 15% 算要付 9,000 元，是拖累的 2.26 倍。这笔拖累更像保费。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="cw-g">每月真缺口 G<b id="cw-vg">10,000 元</b></label>
+      <input type="range" id="cw-g" min="3000" max="30000" step="500" value="10000">
+      <div class="unit">第 01 台算出的 G</div>
+    </div>
+    <div class="fld">
+      <label for="cw-k">多留的月数 k<b id="cw-vk">6 个月</b></label>
+      <input type="range" id="cw-k" min="1" max="12" step="1" value="6">
+      <div class="unit">只留 6 个月，还是留到 12 个月</div>
+    </div>
+    <div class="fld">
+      <label for="cw-r">长期与现金的年化差 Δr<b id="cw-vr">6.65%</b></label>
+      <input type="range" id="cw-r" min="3" max="8" step="0.05" value="6.65">
+      <div class="unit">1928–2025 年美股 10.02% − 国库券 3.37%</div>
+    </div>
+    <div class="fld">
+      <label for="cw-b">急用借款年化（示例）<b id="cw-vb">15%</b></label>
+      <input type="range" id="cw-b" min="6" max="24" step="0.5" value="15">
+      <div class="unit">信用卡取现、短期消费贷级别的示例</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat a"><span>占用的钱 G × k</span><b id="cw-s1">60,000 元</b><em>为了多留 k 个月而放在现金里的部分</em></div>
+    <div class="stat j"><span>每年现金拖累</span><b id="cw-s2">3,990 元</b><em>占用 × Δr</em></div>
+    <div class="stat c"><span>急用借一年要付的利息</span><b id="cw-s3">9,000 元</b><em>占用 × 借款年化</em></div>
+    <div class="stat u"><span>利息 ÷ 拖累；10 年复利差</span><b id="cw-s4">0.44 倍</b><em>10 年复利差约 5.42 万元</em></div>
+  </div>
+
+  <canvas class="chart sm" id="cw-chart" aria-label="两条横向条形：每年现金拖累与急用借款一年的利息"></canvas>
+  <div class="hint"><i></i><span>上条是每年现金拖累（占用 × Δr），下条是急用借一年的利息（占用 × 借款年化）。拖着不备，省下的是上条那点确定的数；真要急用，付出去的是下条那个数——而且不一定借得到。</span></div>
+
+  <div class="advice" id="cw-advice">多留 6 个月，一年少赚约 3,990 元；真要急用，借 6 万一年按 15% 付 9,000 元，是前者的 2.26 倍。所以安全垫不是「不投资」，而是给桶 2、桶 3 买了一份不必在低点卖出的保险。</div>
+
+  <div class="row">
+    <button class="btn" id="cw-b1" type="button">默认：多留 6 个月</button>
+    <button class="btn" id="cw-b2" type="button">只多留 3 个月</button>
+    <button class="btn" id="cw-b3" type="button">利差 4%（更保守）</button>
+    <button class="btn" id="cw-b4" type="button">借款 18%</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="cw-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：Δr 取 Damodaran 长期数据 1928–2025 年美国标普 500（含股息）年化 10.02% 与 3 个月国库券 3.37% 之差，名义、税前、扣费前，不含汇率与税；它是历史「事后」数，不是未来预测。借款年化为示例假设，不代表任何具体产品。本台仅供认知学习，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：同样的存款与月花销能不能推出同样的月数；哪种处境该把应急金月数往长的一端放；以及用「真缺口」算一次月数。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：两个家庭都存了 12 万元、每月都花 1.8 万元，所以他们的应急金都能撑 6.7 个月。这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：下面哪种情况，最该把应急金月数往长的一端放？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 两份稳定工资，没有月供</button>
+      <button class="btn" id="qz2-b" type="button">B. 单份工资，每月有固定月供</button>
+      <button class="btn" id="qz2-c" type="button">C. 两人都能在两周内找到同等收入的活</button>
+      <button class="btn" id="qz2-d" type="button">D. 已经买足了保险</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：每月砍不掉的支出 15,000 元，断收后每月有失业保险金 2,300 元，当天能取的钱 13 万元。按本讲公式能撑几个月？（保留一位小数）</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="0.1" min="0" max="60" inputmode="decimal" aria-label="填写月数">
+      <span>个月</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <div class="note">说明：本页所有数字都在浏览器内按同一公式现算；失业时长占比来自公开的 2026 年 11 月美国劳工统计局家庭调查（季调），档内插值与十年复利为可复算的演示设定。本页仅供认知学习，不构成投资建议。</div>
+</section>
