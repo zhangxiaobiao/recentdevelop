@@ -31,6 +31,7 @@ const TRACK_SLUGS = {
   博弈与策略: 'games-strategy',
   睡眠与健康: 'sleep-health',
   育儿与发展: 'parenting-development',
+  教育与学习: 'education-learning',
   城市与通勤: 'city-commute',
   消费与决策: 'consumption-decision',
   生活科学: 'life-science',

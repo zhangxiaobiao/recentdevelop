@@ -1,0 +1,177 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-width">
+  <span class="sno">01 · 最近发展区宽度换算台</span>
+  <h2>独立对 7 道、提示后 9 道，差出来的那 20 个百分点就是可教的空间</h2>
+  <p class="sdek">同一份 10 道题，量两回：不给提示时对几道（独立），只给一级提示时对几道（提示后）。拖一拖两个滑块，看宽度 W、潜力释放率 G 与判读怎么变。</p>
+  <div class="concl"><b>一句话结论</b>默认：独立 7/10（70%），提示后 9/10（90%）→ 最近发展区宽度 W = 20 个百分点，脚手架把还不会的部分拉起 66.7%，提示后站在 90%（贴着 85% 落点）→ 正处在最近发展区，就练这一档、提示逐级撤。</div>
+
+  <div class="ctl two">
+    <div class="fld">
+      <label for="wd-x0">独立做对（不给提示）<b id="wd-v0">7 / 10</b></label>
+      <input type="range" id="wd-x0" min="0" max="10" step="1" value="7">
+      <div class="unit">30 分钟里不给任何提示，孩子自己独立对几道</div>
+    </div>
+    <div class="fld">
+      <label for="wd-x1">提示后做对（只给一级提示）<b id="wd-v1">9 / 10</b></label>
+      <input type="range" id="wd-x1" min="0" max="10" step="1" value="9">
+      <div class="unit">只说第一句往哪想、第一步怎么起手，不示范、不讲完整解法</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat a"><span>最近发展区宽度 W = p₁ − p₀</span><b id="wd-s1">20 个百分点</b><em>提示一扶，能多做出多少</em></div>
+    <div class="stat j"><span>潜力释放率 G</span><b id="wd-s2">66.7%</b><em>(p₁ − p₀) ÷ (100% − p₀)，还不会的部分被拉起几成</em></div>
+    <div class="stat u"><span>提示后站到哪（落点带 80–90%）</span><b id="wd-s3">90%（带内）</b><em>扶起来之后站到了哪一级</em></div>
+    <div class="stat c"><span>判读</span><b id="wd-s4">最近发展区</b><em>看 W 够不够宽、p₁ 够不够高</em></div>
+  </div>
+
+  <canvas class="chart" id="wd-chart" aria-label="0 到 100% 的尺子上标出独立正确率、提示后正确率与两者之间的宽度"></canvas>
+  <div class="hint"><i></i><span>横轴是 0–100% 的正确率。绿线是独立做对的比例 p₀，琥珀线是给一级提示后的 p₁，两条线之间那一截就是 W；淡绿底是 80–90% 的「85% 落点带」。落点带里的那一截越长，说明还在往上爬；两条线贴在一起（W 接近 0）说明已经到顶了，该换更难的题。</span></div>
+
+  <div class="advice" id="wd-advice">正处在最近发展区：就练这一档。练的时候用提示阶梯，做对连着几次才撤一级；别急着换更难，也别替他把题讲完。</div>
+
+  <div class="row">
+    <button class="btn" id="wd-b1" type="button">正好在最近发展区</button>
+    <button class="btn" id="wd-b2" type="button">已到独立区</button>
+    <button class="btn" id="wd-b3" type="button">太难（超出）</button>
+    <button class="btn" id="wd-b4" type="button">同样宽、仍偏难</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="wd-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-ladder">
+  <span class="sno">02 · 提示阶梯模拟台</span>
+  <h2>做对撤一级、做错加一级：提示会不会自己撤掉</h2>
+  <p class="sdek">规则只有两句：做对，撤一级；做错，加一级。但「撤」要连着做对几道才算数？换一换起点、提示的效力、撤架门槛，看 60 次练习的成功率能不能自己稳在 85% 上下，提示又能不能一路撤到 0 级。</p>
+  <div class="concl"><b>一句话结论</b>默认从独立 70% 起步、每级提示消掉剩下错误的 55%、连着做对 4 道才撤一级、练 60 次：成功率 85.0%（前 20 次 75.0% → 后 20 次 95.0%），提示平均只用 1.15 级（最高 3 级），独立正确率从 70.0% 升到 80.2%。撤得太急（连着对 1 道就撤）会把成功率压到 70.0%。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="ld-p0">起点独立正确率<b id="ld-v0">70%</b></label>
+      <input type="range" id="ld-p0" min="20" max="90" step="5" value="70">
+      <div class="unit">不给提示时一开始能做对的比例</div>
+    </div>
+    <div class="fld">
+      <label for="ld-g">每级提示消掉剩余错误<b id="ld-vg">55%</b></label>
+      <input type="range" id="ld-g" min="30" max="70" step="5" value="55">
+      <div class="unit">上一级提示，把还错的再砍掉多少</div>
+    </div>
+    <div class="fld">
+      <label for="ld-k">连着对几道才撤一级<b id="ld-vk">4 道</b></label>
+      <input type="range" id="ld-k" min="1" max="6" step="1" value="4">
+      <div class="unit">撤得太急（1 道）提示留不住；慢半拍才稳</div>
+    </div>
+    <div class="fld">
+      <label for="ld-t">练习次数<b id="ld-vt">60 次</b></label>
+      <input type="range" id="ld-t" min="30" max="120" step="10" value="60">
+      <div class="unit">一次练习一题，一晚上大约 10–20 次</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>全程平均成功率</span><b id="ld-s1">85.0%</b><em>带提示做对的比例，对标 85% 落点</em></div>
+    <div class="stat a"><span>前 20 次 → 后 20 次</span><b id="ld-s2">75.0% → 95.0%</b><em>起步吃力，后面越来越顺</em></div>
+    <div class="stat u"><span>平均提示等级（最高）</span><b id="ld-s3">1.15 级（最高 3）</b><em>0 = 不给提示，4 = 完整示范</em></div>
+    <div class="stat c"><span>独立正确率 起点 → 终点</span><b id="ld-s4">70.0% → 80.2%</b><em>撤掉提示后还剩下多少</em></div>
+  </div>
+
+  <canvas class="chart sm" id="ld-chart" aria-label="提示等级随练习次数的阶梯线"></canvas>
+  <div class="hint"><i></i><span>上图是提示等级（0–4 级）：做错就升一级，连着做对 4 道才降一级。默认参数下提示在 0–3 级之间来回，六成多的次数停在 0–1 级，最后停在 0 级；曲线整体往下走，就是「撤架」。</span></div>
+
+  <canvas class="chart sm" id="ld-chart2" aria-label="最近 10 次练习的滚动成功率与 85% 参考线"></canvas>
+  <div class="hint"><i></i><span>下图是最近 10 次的滚动成功率，虚线是 85% 落点。规则自己会把成功率推回这条线附近：太容易就撤一级，太难就补一级。把撤架门槛调到 1 道，成功率会掉到 70.0%；起点调到 90%，成功率会顶到 95.0%、提示平均只用 0.32 级——那说明该换更难的题了。</span></div>
+
+  <div class="advice" id="ld-advice">提示阶梯把难度自动稳在了八成半上下：成功率 85.0%，提示平均 1.15 级（最高 3 级），独立正确率从 70.0% 爬到 80.2%。</div>
+  <div class="note">模拟规则（本讲整理，不是某项实验的原始数据）：第 t 次练习时，成功概率 = 1 −（1 − 独立正确率）×（1 − 每级效力）^ 提示等级，上限 97%；做对一次，独立正确率 +0.2 个百分点（封顶 97%）；做错则提示加一级（封顶 4 级）并清空连对计数；连着做对满 k 道则撤一级并清空计数。随机数用固定种子（20261203），同一组参数每次结果相同，换参数也用同一串随机数，方便横比。</div>
+
+  <div class="row">
+    <button class="btn" id="ld-b1" type="button">默认：70% · 连对 4 道</button>
+    <button class="btn" id="ld-b2" type="button">撤得太急：连对 1 道</button>
+    <button class="btn" id="ld-b3" type="button">起点只有 40%</button>
+    <button class="btn" id="ld-b4" type="button">已经会了：起点 90%</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="ld-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-aim">
+  <span class="sno">03 · 85% 落点换算台</span>
+  <h2>把「85% 落点」换算成这一组题该对几道</h2>
+  <p class="sdek">拖一拖题数和做对的道数，看它落在哪一段：太难、偏难、接近、落点带，还是太易。练习时错的那一两道，是设计好的学习信号，不是失败。</p>
+  <div class="concl"><b>一句话结论</b>默认：20 道题做对 17 道 = 85.0%，正好落在 85% 落点带上（落点 = 对 17 道、错 3 道）。10 道题对 8–9 道、30 道题对 25–26 道，都是同一带；全对说明太易，要加难。</div>
+
+  <div class="ctl two">
+    <div class="fld">
+      <label for="aim-n">这一组题数<b id="aim-vn">20 道</b></label>
+      <input type="range" id="aim-n" min="5" max="50" step="5" value="20">
+      <div class="unit">一组同类型的题：10、20、30 道都常见</div>
+    </div>
+    <div class="fld">
+      <label for="aim-k">带提示时做对几道<b id="aim-vk">17 道</b></label>
+      <input type="range" id="aim-k" min="0" max="50" step="1" value="17">
+      <div class="unit">练的时候（带着提示）实际做对的道数</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat u"><span>当前正确率</span><b id="aim-s1">85.0%</b><em>做对 ÷ 题数</em></div>
+    <div class="stat a"><span>这一档的落点</span><b id="aim-s2">对 17 道，错 3 道</b><em>题数 × 85%（约）</em></div>
+    <div class="stat j"><span>离落点差几道</span><b id="aim-s3">正好在落点</b><em>做对 − 题数 × 85%</em></div>
+    <div class="stat c"><span>判读</span><b id="aim-s4">落在 85% 落点带</b><em>0–50 太难 · 50–70 偏难 · 70–80 接近 · 80–90 落点带 · 90–100 太易</em></div>
+  </div>
+
+  <canvas class="chart aim" id="aim-chart" aria-label="0 到 100% 的正确率色带，标出当前正确率与 85% 落点带"></canvas>
+  <div class="advice" id="aim-advice">正好在 85% 落点带：这一档就对了。错了的那 3 道别急着讲，先用一级提示让他自己改；改对了，隔天再测一次。</div>
+  <div class="hint"><i></i><span>色带从左到右：陶土色「太难」、琥珀「偏难」、灰蓝「接近」、玉绿「80–90% 落点带」、灰蓝「太易」。深色竖线是当前正确率，虚点线是 85%。注意：85% 来自二选一、辨别类任务的研究，写作、开放解题不一定照搬（见讲义第 6 节）。</span></div>
+
+  <div class="row">
+    <button class="btn" id="aim-b1" type="button">20 道对 17 道（落点）</button>
+    <button class="btn" id="aim-b2" type="button">10 道对 9 道</button>
+    <button class="btn" id="aim-b3" type="button">20 道对 19 道（太易）</button>
+    <button class="btn" id="aim-b4" type="button">10 道对 5 道（太难）</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="aim-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：独立分数相同是否代表最近发展区一样宽；哪一组结果算「落在最近发展区又贴着 85% 落点」；以及把 85% 落点换算成一组题该对几道。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：两个孩子独立做同一份 10 道题，都做对 8 道。这说明他们的最近发展区一样宽。这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：下面四组「独立做对 / 给一级提示后做对」，哪一组最像「正好落在最近发展区、又贴着 85% 落点」？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 10/10，提示后 10/10</button>
+      <button class="btn" id="qz2-b" type="button">B. 2/10，提示后 3/10</button>
+      <button class="btn" id="qz2-c" type="button">C. 7/10，提示后 9/10</button>
+      <button class="btn" id="qz2-d" type="button">D. 5/10，提示后 6/10</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：按 85% 落点，一组 20 道同类题，带提示练习时大约应做对几道题？</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="1" min="0" max="20" inputmode="numeric" aria-label="填写题数">
+      <span>道</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+</section>
