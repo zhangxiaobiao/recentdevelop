@@ -1,0 +1,185 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-drift">
+  <span class="sno">01 · 权重漂移与阈值台</span>
+  <h2>股票涨了，账户里的比例会自己飘走</h2>
+  <p class="sdek">拖四个滑块：目标股票占比、股票这一年涨跌、债券这一年涨跌、偏离多少个百分点的带。看期末股票占比漂到哪、有没有越过带、真要拉回目标得卖（或买）多少。</p>
+  <div class="concl"><b>一句话结论</b>默认 60/40、股票 +20%、债券 +5%：股票 60→72 万、债券 40→42 万，总值 114 万，股票占比漂到 63.2%（偏离 +3.2 个百分点），还在 ±5 个百分点的带内——一分钱都不用动；若此刻硬要拉回 60/40，需卖出 3.6 万元股票。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="dw-w">目标股票占比 w<b id="dw-vw">60%</b></label>
+      <input type="range" id="dw-w" min="30" max="80" step="5" value="60">
+      <div class="unit">期初 100 万：股票 w 万、债券（100−w）万</div>
+    </div>
+    <div class="fld">
+      <label for="dw-s">股票这一年 r_s<b id="dw-vs">+20%</b></label>
+      <input type="range" id="dw-s" min="-40" max="50" step="1" value="20">
+      <div class="unit">负数是跌</div>
+    </div>
+    <div class="fld">
+      <label for="dw-b">债券这一年 r_b<b id="dw-vb">+5%</b></label>
+      <input type="range" id="dw-b" min="-25" max="25" step="1" value="5">
+      <div class="unit">负数是跌</div>
+    </div>
+    <div class="fld">
+      <label for="dw-band">偏离带 ± 多少个百分点<b id="dw-vband">5 pp</b></label>
+      <input type="range" id="dw-band" min="0" max="15" step="1" value="5">
+      <div class="unit">常用 5；0 表示随时拉回</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat u"><span>期末总市值 V′</span><b id="dw-s1">114.0 万元</b><em>期初 100.0 万元</em></div>
+    <div class="stat j"><span>股票占比 w′</span><b id="dw-s2">63.2%</b><em>目标 60.0%</em></div>
+    <div class="stat a"><span>偏离 w′ − w</span><b id="dw-s3">+3.2 pp</b><em>单位：百分点</em></div>
+    <div class="stat c"><span>阈值判定</span><b id="dw-s4">带内 · 不动</b><em id="dw-s4e">硬要拉回需卖 3.6 万元</em></div>
+  </div>
+
+  <canvas class="chart" id="dw-chart" aria-label="两条堆叠横条：上条是期初 60/40，下条是期末的股票与债券金额，虚线框标出 55% 到 65% 的偏离带"></canvas>
+  <div class="hint"><i></i><span>上条是期初（玉绿＝股票，灰蓝＝债券）。下条是期末：玉绿段是涨跌之后的股票金额、灰蓝段是债券金额；琥珀色虚线框是「偏离带」对应的股票金额范围（目标占比 ± 带）。玉绿段的右边缘落在框里＝不用动，落到框外＝要卖（超上限）或要买（破下限）。</span></div>
+
+  <div class="advice" id="dw-advice">偏离 +3.2 个百分点，在 ±5 个百分点的带内——不动。若此刻硬要拉回 60/40，需卖出 3.6 万元股票换成债券。</div>
+
+  <div class="row">
+    <button class="btn" id="dw-b1" type="button">默认：60/40 · 股 +20% · 债 +5%</button>
+    <button class="btn" id="dw-b2" type="button">大涨年：股 +25% · 债 0%</button>
+    <button class="btn" id="dw-b3" type="button">股灾年：股 −25% · 债 +8%</button>
+    <button class="btn" id="dw-b4" type="button">同跌年：股 −18% · 债 −18%</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="dw-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：期初固定 100 万元；w′ = w(1+r_s) ÷ [w(1+r_s) + (1−w)(1+r_b)]；要卖的股票金额 Δ = V′ × (w′ − w)，负值表示该买。本台仅为算术演示，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-hist">
+  <span class="sno">02 · 98 年历史回放台</span>
+  <h2>每年调、偏离才调、从不调，98 年差多少</h2>
+  <p class="sdek">用 1928–2025 年美国「标普 500 含息年回报」与「10 年期国债年回报」共 98 个年度现算：期初 1 元，不加钱、不取现、不算费用和税。改目标占比或阈值，曲线和表格当场重算。</p>
+  <div class="concl"><b>一句话结论</b>默认 60/40、阈值 5 个百分点：每年再平衡年化 8.34%、年波动 12.1%；偏离 5 个百分点才调，年化 8.38%，98 年只动手 35 次；从不调仓年化 9.45% 最高，但股票占比期末漂到 99.6%、年波动 15.8%、最差一年 −35.5%。</div>
+
+  <div class="ctl two">
+    <div class="fld">
+      <label for="hs-w">目标股票占比 w<b id="hs-vw">60%</b></label>
+      <input type="range" id="hs-w" min="30" max="80" step="5" value="60">
+      <div class="unit">每年再平衡会把比例拉回这个数</div>
+    </div>
+    <div class="fld">
+      <label for="hs-thr">阈值：偏离 ± 多少个百分点才调<b id="hs-vt">5 pp</b></label>
+      <input type="range" id="hs-thr" min="2" max="10" step="1" value="5">
+      <div class="unit">每年末检查一次</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>每年再平衡 · 年化</span><b id="hs-s1">8.34%</b><em>期末 2571.1 倍</em></div>
+    <div class="stat a"><span>阈值调仓 · 年化</span><b id="hs-s2">8.38%</b><em>98 年调仓 35 次</em></div>
+    <div class="stat u"><span>从不调仓 · 年化</span><b id="hs-s3">9.45%</b><em>期末 6976.4 倍</em></div>
+    <div class="stat c"><span>从不调仓 · 期末股票占比</span><b id="hs-s4">99.6%</b><em>名义上还是「60/40」</em></div>
+  </div>
+
+  <canvas class="chart" id="hs-chart" aria-label="对数坐标折线图：1928 到 2025 年，1 元在每年再平衡、阈值调仓、从不调仓三种做法下的期末市值"></canvas>
+  <div class="hint"><i></i><span>纵轴是对数刻度（每格 ×10）。玉绿＝每年再平衡，琥珀＝偏离阈值才调，陶土＝从不调仓。陶土线末端最高，不是因为它更会「选时」，而是因为它已经漂成几乎全股票——看下面的表里的年波动、最差一年和期末股票占比就知道代价在哪。</span></div>
+
+  <div class="tblwrap">
+    <table class="tbl">
+      <thead><tr><th>做法（60/40 起步，阈值可改）</th><th>年化</th><th>年波动</th><th>最差一年</th><th>最大回撤</th><th>调仓次数</th><th>期末股票占比</th></tr></thead>
+      <tbody id="hs-body"></tbody>
+    </table>
+  </div>
+
+  <div class="advice" id="hs-advice">目标 60%、阈值 5 个百分点：98 年里阈值调仓 35 次，年化 8.38%，和每年再平衡（8.34%）几乎一样；从不调仓年化 9.45%，但年波动 15.8%（对 12.1%）、期末股票占比 99.6%。</div>
+
+  <div class="row">
+    <button class="btn" id="hs-b1" type="button">60/40 · 阈值 5</button>
+    <button class="btn" id="hs-b2" type="button">50/50 · 阈值 5</button>
+    <button class="btn" id="hs-b3" type="button">70/30 · 阈值 5</button>
+    <button class="btn" id="hs-b4" type="button">60/40 · 阈值 10</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="hs-reset" type="button">重置</button>
+  </div>
+  <div class="note">数据：Damodaran（NYU Stern）《Historical Returns on Stocks, Bonds and Bills: 1928–2025》年度表，取「S&P 500（含股息）」与「US T. Bond（10-year）」两列；三种做法、年化、年波动（样本标准差）、最大回撤、调仓次数均由本页现算。历史回算不代表未来，也不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-crisis">
+  <span class="sno">03 · 股票下跌年：债券帮了还是同跌</span>
+  <h2>2008 年债券帮了大忙，2022 年却一起跌</h2>
+  <p class="sdek">从 26 个「股票下跌年」里选一年：看当年股票、10 年期国债和 60/40 各跌（涨）了多少；再对照散点图——点在上方说明债券帮了忙，落在零线下方说明股债同跌。</p>
+  <div class="concl"><b>一句话结论</b>默认 2022：股票 −18.04%、10 年期国债 −17.83%、60/40 −17.96%——在 98 年里排第 3 差（仅次于 1931、1937）。换成 2008：股票 −36.55%、债券 +20.10%、60/40 −13.89%，债券这次挡掉了一大半。26 个股票下跌年里，债券 21 次上涨、5 次同跌（1931、1941、1969、2018、2022）。</div>
+
+  <div class="ctl two">
+    <div class="fld">
+      <label for="cr-year">选一个股票下跌年<b id="cr-vy">2022</b></label>
+      <select class="sel" id="cr-year" aria-label="选择一个股票下跌年份"></select>
+      <div class="unit">选项后面是当年股票回报</div>
+    </div>
+    <div class="fld">
+      <label>快捷年份<b>点一下切换</b></label>
+      <div class="row" style="margin:0">
+        <button class="btn" id="cr-b1" type="button">2008</button>
+        <button class="btn" id="cr-b2" type="button">2022</button>
+        <button class="btn" id="cr-b3" type="button">2000</button>
+        <button class="btn" id="cr-b4" type="button">1931</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat c"><span>股票那年</span><b id="cr-s1">−18.04%</b><em id="cr-s1e">标普 500 含息</em></div>
+    <div class="stat j"><span>10 年期国债那年</span><b id="cr-s2">−17.83%</b><em id="cr-s2e">帮了 / 同跌</em></div>
+    <div class="stat a"><span>60/40 那年</span><b id="cr-s3">−17.96%</b><em id="cr-s3e">0.6 × 股 + 0.4 × 债</em></div>
+    <div class="stat u"><span>26 个下跌年里</span><b id="cr-s4">21 次上涨</b><em>5 次同跌（含 2022）</em></div>
+  </div>
+
+  <canvas class="chart" id="cr-chart" aria-label="散点图：26 个股票下跌年份，横轴是股票回报，纵轴是 10 年期国债回报，零线以下的点为股债同跌"></canvas>
+  <div class="hint"><i></i><span>每个点是一个股票下跌年：横轴越左跌得越狠，纵轴在虚线之上＝债券上涨（帮了忙，玉绿），虚线之下＝债券也跌（同跌，陶土）。带年份标签的五个点就是 1931、1941、1969、2018、2022；加粗圈出的是当前选中的年份。</span></div>
+
+  <div class="advice" id="cr-advice">2022 年：股票 −18.04%、10 年期国债 −17.83%，60/40 跌 17.96%。同一年股债双跌，再平衡在这年救不了你，只能把比例拉回 60/40 等以后。</div>
+
+  <div class="row">
+    <span class="sp"></span>
+    <button class="btn ghost" id="cr-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：60/40 当年回报 = 0.6 × 股票 + 0.4 × 债券（年初已按 60/40 起算）；数据同第 02 台。98 年整体股债年度相关系数 +0.02，但分年代看并不稳定：2000 年代约 −0.86，2020–2025 这 6 年约 +0.68（样本短）。历史规律不代表未来，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：再平衡到底图的是收益还是风险；20% 的上涨会不会触发 5 个百分点的阈值；以及用漂移公式算一次该卖多少。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：只要每年坚持再平衡，长期收益一定比从不调仓更高。这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：一个 60/40 的账户，股票一年涨 20%、债券持平。按「偏离 5 个百分点才调」的规矩，年末该怎么做？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 要调，股票涨了两成</button>
+      <button class="btn" id="qz2-b" type="button">B. 不用调：股票约占 64.3%，还不到 65%</button>
+      <button class="btn" id="qz2-c" type="button">C. 要调，股票占到 70% 了</button>
+      <button class="btn" id="qz2-d" type="button">D. 不用调：股票还是 60%</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：100 万元的 60/40，股票一年涨 25%、债券持平。若要把比例拉回 60/40，需要卖出多少万元股票？（保留一位小数）</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="0.1" min="0" max="200" inputmode="decimal" aria-label="填写万元数">
+      <span>万元</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <div class="note">说明：本页所有数字在浏览器内按同一组公式现算；历史数据来自公开的美国年度回报表（1928–2025）；任何比例、阈值均为示例设定。本页仅供认知学习，不构成投资建议。</div>
+</section>
