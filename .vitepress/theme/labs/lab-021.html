@@ -1,0 +1,192 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-door">
+  <span class="sno">01 · 门到门拆解台</span>
+  <h2>车程少 12 分钟，门到门反而慢 6 分钟</h2>
+  <p class="sdek">拖一拖四段：两端步行、等车、车内、换乘（走加等）。上面那条是「出门到进门」，下面那条是「车程」，看两者差出多少。</p>
+  <div class="concl"><b>一句话结论</b>默认 A 直达：两端步行 13 分钟、等车 5、车内 40、不换乘 → 门到门 58 分钟，比车程多 18 分钟，一年（250 天）483.3 小时。切到 B 换乘（步行 20 / 等车 5 / 车内 28 / 换乘 11）→ 车程只有 28 分钟，门到门 64 分钟，反而慢 6 分钟。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="dr-w">两端步行合计<b id="dr-vw">13 分钟</b></label>
+      <input type="range" id="dr-w" min="0" max="40" step="1" value="13">
+      <div class="unit">家门走到站 + 出站走到工位</div>
+    </div>
+    <div class="fld">
+      <label for="dr-a">等车合计<b id="dr-va">5 分钟</b></label>
+      <input type="range" id="dr-a" min="0" max="20" step="1" value="5">
+      <div class="unit">去和回各等一次，这里填单程的</div>
+    </div>
+    <div class="fld">
+      <label for="dr-r">车内时间<b id="dr-vr">40 分钟</b></label>
+      <input type="range" id="dr-r" min="5" max="90" step="1" value="40">
+      <div class="unit">导航上的「车程」</div>
+    </div>
+    <div class="fld">
+      <label for="dr-x">换乘（走 + 等）<b id="dr-vx">0 分钟</b></label>
+      <input type="range" id="dr-x" min="0" max="30" step="1" value="0">
+      <div class="unit">换乘一次大约 8–15 分钟</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>门到门单程 T</span><b id="dr-s1">58 分钟</b><em>走路 + 等车 + 车内 + 换乘</em></div>
+    <div class="stat a"><span>比车程多出</span><b id="dr-s2">18 分钟</b><em>只看车程会漏掉的部分</em></div>
+    <div class="stat u"><span>每天往返 2T</span><b id="dr-s3">116 分钟</b><em>一天两趟</em></div>
+    <div class="stat c"><span>一年（250 天）</span><b id="dr-s4">483.3 小时</b><em>折 60.4 个 8 小时工作日</em></div>
+  </div>
+
+  <canvas class="chart" id="dr-chart" aria-label="两条横向条：上条是门到门时间的四段堆叠（步行、等车、车内、换乘），下条只有车程，用来对比"></canvas>
+  <div class="hint"><i></i><span>上条从左到右依次是：玉绿＝两端步行，琥珀＝等车，灰蓝＝车内，陶土＝换乘。整条长度是门到门单程 T。下条灰蓝段只有车程——它通常只占上条的一半上下，中间那段「看不见的时间」正是只查导航时会漏掉的。</span></div>
+
+  <div class="advice" id="dr-advice">门到门 58 分钟里，车程只占 40 分钟（约 69%）；剩下 18 分钟花在走路和等车上，一年多出 150 小时。同一趟路，把「车程」当通勤时间，会低估三成。</div>
+
+  <div class="row">
+    <button class="btn" id="dr-b1" type="button">A 直达：走 13 + 等 5 + 车 40</button>
+    <button class="btn" id="dr-b2" type="button">B 换乘：走 20 + 等 5 + 车 28 + 换 11</button>
+    <button class="btn" id="dr-b3" type="button">C 骑行接驳：走 8 + 等 3 + 车 30</button>
+    <button class="btn" id="dr-b4" type="button">D 公交两段：走 16 + 等 8 + 车 35 + 换 12</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="dr-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="lv-year">
+  <span class="sno">02 · 年通勤小时换算台</span>
+  <h2>单程多久，一年就是多少</h2>
+  <p class="sdek">拖动单程门到门时间、一年实际到岗天数，看年通勤小时、折成整天、折成 8 小时工作日，以及按你的时薪折成多少钱。</p>
+  <div class="concl"><b>一句话结论</b>默认 45 分钟、一年 250 天、时薪 60 元 → 一年 375.0 小时，等于 15.6 个整天、46.9 个工作日，折 22,500 元。改成 90 分钟是 750 小时；改成每周只去 3 天（150 天）则降到 225 小时。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="yr-t">单程门到门 T<b id="yr-vt">45 分钟</b></label>
+      <input type="range" id="yr-t" min="10" max="120" step="1" value="45">
+      <div class="unit">从家门口到工位门口</div>
+    </div>
+    <div class="fld">
+      <label for="yr-n">一年到岗天数 N<b id="yr-vn">250 天</b></label>
+      <input type="range" id="yr-n" min="100" max="260" step="5" value="250">
+      <div class="unit">每周 5 天 ≈ 250；每周 3 天 ≈ 150</div>
+    </div>
+    <div class="fld">
+      <label for="yr-v">税后时薪<b id="yr-vv">60 元/时</b></label>
+      <input type="range" id="yr-v" min="20" max="200" step="5" value="60">
+      <div class="unit">用来把小时折成钱（可在第 03 台细算）</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>一年 H = 2×T×N÷60</span><b id="yr-s1">375.0 小时</b><em>全年在路上</em></div>
+    <div class="stat a"><span>折 24 小时整天</span><b id="yr-s2">15.6 天</b><em>不吃不睡不工作</em></div>
+    <div class="stat u"><span>折 8 小时工作日</span><b id="yr-s3">46.9 个</b><em>按每天 8 小时</em></div>
+    <div class="stat c"><span>按你的时薪折算</span><b id="yr-s4">22,500 元</b><em>H × 时薪，是上限价</em></div>
+  </div>
+
+  <canvas class="chart" id="yr-chart" aria-label="折线图：年通勤小时随单程时间上升，分别画出每年到岗 250 天与 150 天两条线，并标出当前点"></canvas>
+  <div class="hint"><i></i><span>横轴是单程门到门时间（分钟），纵轴是一年通勤小时。上面玉绿那条是每周 5 天（250 天），下面琥珀那条是每周 3 天（150 天）；圆点是当前的读数。看两条线之间的垂直距离：那就是「混合办公一年替你省下的小时」。</span></div>
+
+  <div class="advice" id="yr-advice">45 分钟 × 250 天 = 375 小时：一年接近 47 个工作日，折 22,500 元。这条线是直的——单程每多 10 分钟，一年就多 83.3 小时。降 N 会把整条线按比例压低。</div>
+
+  <div class="row">
+    <button class="btn" id="yr-b1" type="button">主要城市均值 35 分钟</button>
+    <button class="btn" id="yr-b2" type="button">极端通勤 60 分钟</button>
+    <button class="btn" id="yr-b3" type="button">单程 90 分钟</button>
+    <button class="btn" id="yr-b4" type="button">混合办公：45 分钟 × 150 天</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="yr-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：T 为门到门单程（含步行、等待、换乘）；N 为一年实际到岗天数（250 = 每周 5 天 × 50 周，未另扣年假）；「折 24 小时整天」「折 8 小时工作日」只是把小时换成两个直观刻度，不代表这些时间能整块挪用。</div>
+</section>
+<section class="sec" id="lv-wage">
+  <span class="sno">03 · 临界时薪换算台</span>
+  <h2>省下的时间，时薪到多少才抵得上房租差</h2>
+  <p class="sdek">输入两种住法的单程差、月租差、一年到岗天数，再看你自己的税后时薪落在哪里——过线就是「纯算钱也划算」。</p>
+  <div class="concl"><b>一句话结论</b>默认：单程差 25 分钟、月租差 1,200 元、一年 250 天 → 一年省下 208.3 小时，年房租差 14,400 元，临界时薪 69.1 元/小时。按 50 元/时的税后时薪，时间只折 10,417 元，比房租差少 3,983 元（不划算）；时薪 100 元则折 20,833 元，多出 6,433 元（划算）。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="wg-d">单程时间差 ΔT<b id="wg-vd">25 分钟</b></label>
+      <input type="range" id="wg-d" min="5" max="40" step="1" value="25">
+      <div class="unit">住近的单程比住远的短多少</div>
+    </div>
+    <div class="fld">
+      <label for="wg-r">月租差 ΔR<b id="wg-vr">1,200 元/月</b></label>
+      <input type="range" id="wg-r" min="0" max="3000" step="50" value="1200">
+      <div class="unit">住近要多付的房租</div>
+    </div>
+    <div class="fld">
+      <label for="wg-n">一年到岗天数 N<b id="wg-vn">250 天</b></label>
+      <input type="range" id="wg-n" min="100" max="260" step="5" value="250">
+      <div class="unit">混合办公按实际到岗天数填</div>
+    </div>
+    <div class="fld">
+      <label for="wg-w">你的税后时薪<b id="wg-vw">50 元/时</b></label>
+      <input type="range" id="wg-w" min="20" max="200" step="5" value="50">
+      <div class="unit">月薪 1 万 ÷ 174 小时 ≈ 57 元（税前）</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>一年省下 ΔH</span><b id="wg-s1">208.3 小时</b><em>2 × ΔT × N ÷ 60</em></div>
+    <div class="stat a"><span>年房租差 12×ΔR</span><b id="wg-s2">14,400 元</b><em>一年多付的</em></div>
+    <div class="stat u"><span>临界时薪 v*</span><b id="wg-s3">69.1 元/时</b><em>年房租差 ÷ ΔH</em></div>
+    <div class="stat c"><span>时间折价 − 房租差</span><b id="wg-s4">−3,983 元</b><em>负=不划算，正=划算</em></div>
+  </div>
+
+  <canvas class="chart sm" id="wg-chart" aria-label="两条横向条：上条是年多付的房租差，下条是省下时间按时薪折算的钱，长度对比即结论"></canvas>
+  <div class="hint"><i></i><span>上条（琥珀）是年多付的房租差 12×ΔR；下条（玉绿）是省下的时间按你的时薪折算的钱。下条比上条长，说明「时间换钱」这笔账划算；短了就不划算。两条相等的地方，对应的时薪就是临界时薪 v*。</span></div>
+
+  <div class="advice" id="wg-advice">时薪 50 元时，208.3 小时折 10,417 元，少于年房租差 14,400 元——纯算钱不划算，要差 3,983 元。临界时薪是 69.1 元/小时：时薪高过它，搬近才在钱上划算。</div>
+
+  <div class="row">
+    <button class="btn" id="wg-b1" type="button">默认：差 25 分钟 / 1,200 元</button>
+    <button class="btn" id="wg-b2" type="button">时薪 100 元</button>
+    <button class="btn" id="wg-b3" type="button">混合办公：一年 150 天</button>
+    <button class="btn" id="wg-b4" type="button">差 40 分钟 / 2,000 元 / 时薪 80</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="wg-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：v* = 12 × ΔR ÷ ΔH，ΔH = 2 × ΔT × N ÷ 60。这里只比较「房租差」与「时间折价」两项，不含搬家一次性成本、租金上涨、居住质量差异与通勤体感（见讲义第 07、08 节）。本台仅供认知学习，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：车程短是否等于门到门更省时间；在给定单程差与房租差下哪个时薪水平才划算；以及用公式算一次全年通勤小时。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：两条上班路线，一条车程 40 分钟直达，另一条车程 28 分钟但两端要多走 20 分钟、中间换乘一次。车程短的那条，门到门一定更省时间。这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：两种住法，单程差 20 分钟，月租差 800 元，一年到岗 250 天。按本讲的临界时薪，下面哪个税后时薪水平下「搬近」纯从钱上更划算？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 30 元/小时</button>
+      <button class="btn" id="qz2-b" type="button">B. 45 元/小时</button>
+      <button class="btn" id="qz2-c" type="button">C. 70 元/小时</button>
+      <button class="btn" id="qz2-d" type="button">D. 10 元/小时</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：单程门到门 45 分钟，每周到岗 5 天，一年按 50 周算。按本讲公式，全年往返通勤共多少小时？（保留一位小数）</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="0.1" min="0" max="2000" inputmode="decimal" aria-label="填写小时数">
+      <span>小时</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <div class="note">说明：本页所有数字都在浏览器内按同一公式现算；通勤时长与结构占比来自公开的 2026 年度通勤监测报告（2025 年，45 个主要城市）；时薪、房租差、天数均为可改的示例设定。本页仅供认知学习，不构成投资建议。</div>
+</section>
