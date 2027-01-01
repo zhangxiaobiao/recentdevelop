@@ -1,0 +1,183 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-dur">
+  <span class="sno">01 · 久期与精确重算台</span>
+  <h2>同一只债：拖四个数字，看公式和精算差多少</h2>
+  <p class="sdek">面值 100 元、每年付息一次的债券。拖着改期限、票息、初始收益率和收益率变动：读出现价、修正久期、按久期公式估的涨跌幅，以及按现金流一笔一笔折现算出的精确涨跌幅。</p>
+  <div class="concl"><b>一句话结论</b>默认是 10 年期、票息 3%、收益率 3%、利率上行 1 个百分点：修正久期 8.53 年，公式估跌 8.53%，精确重算跌 8.11%（100 元 → 91.89 元）。公式够用，但把跌幅估重了一点点。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="dn-n">期限 n<b id="dn-vn">10 年</b></label>
+      <input type="range" id="dn-n" min="1" max="30" step="1" value="10">
+      <div class="unit">还要等多少年还本</div>
+    </div>
+    <div class="fld">
+      <label for="dn-c">每年票息 c<b id="dn-vc">3%</b></label>
+      <input type="range" id="dn-c" min="0" max="8" step="0.25" value="3">
+      <div class="unit">每 100 元面值每年付多少利息</div>
+    </div>
+    <div class="fld">
+      <label for="dn-y">初始收益率 y<b id="dn-vy">3%</b></label>
+      <input type="range" id="dn-y" min="0.5" max="8" step="0.25" value="3">
+      <div class="unit">买入时的市场收益率</div>
+    </div>
+    <div class="fld">
+      <label for="dn-dy">收益率变动 Δy<b id="dn-vdy">+1.0 个百分点</b></label>
+      <input type="range" id="dn-dy" min="-2.5" max="3" step="0.1" value="1">
+      <div class="unit">正 = 上行，负 = 下行</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>修正久期 D</span><b id="dn-s1">8.53 年</b><em>价格对利率的敏感度</em></div>
+    <div class="stat a"><span>公式估 ΔP/P = −D × Δy</span><b id="dn-s2">−8.53%</b><em>一条乘法估算</em></div>
+    <div class="stat c"><span>精确重算 ΔP/P</span><b id="dn-s3">−8.11%</b><em>按现金流逐笔折现</em></div>
+    <div class="stat u"><span>价格：现在 → 变动后</span><b id="dn-s4">100.00 → 91.89 元</b><em>每 100 元面值</em></div>
+  </div>
+
+  <canvas class="chart" id="dn-chart" aria-label="价格-收益率曲线：玉绿实线是按现金流精确算出的价格曲线，琥珀虚线是在当前点相切的久期切线，两个圆点是现在与变动后的价格"></canvas>
+  <div class="hint"><i></i><span>看两条线：在「现在」那个点附近，琥珀虚线与玉绿实线几乎贴着；离得越远，两条线分得越开。虚线就是公式 −D×Δy 的图像，它的斜率大小正是久期 D。默认这组：切线说跌 8.53%，实线说跌 8.11%。</span></div>
+
+  <div class="advice" id="dn-advice"></div>
+
+  <div class="row">
+    <button class="btn" id="dn-b1" type="button">2 年期 · 3%</button>
+    <button class="btn" id="dn-b2" type="button">5 年期 · 3%</button>
+    <button class="btn" id="dn-b3" type="button">10 年期 · 3%</button>
+    <button class="btn" id="dn-b4" type="button">30 年期 · 1.5%</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="dn-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：面值 100 元、每年付息一次；精确价格 = Σ 票息 ÷ (1+y)^t + 100 ÷ (1+y)^n；修正久期 = Macaulay 久期 ÷ (1+y)。本台只做算术演示，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-2022">
+  <span class="sno">02 · 2022 年对账台</span>
+  <h2>久期 × 收益率上行 + 票息 ≈ 那一年的总回报</h2>
+  <p class="sdek">把 2022 年那次债券大跌拆成两段：收益率上行使价格跌多少（久期 × 上行幅度），票息又补回多少。拖着改三个数，看合计落在哪，虚线是当年综合债券指数的实际回报。</p>
+  <div class="concl"><b>一句话结论</b>默认是 2022 年综合债：久期 6.45 年 × 收益率上行 2.36 个百分点 ≈ 价格跌 15.2%；加回约 2.2% 的票息 ≈ −13.0%，与公布的 −13.01% 几乎一致。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="yr-d">组合平均久期 D<b id="yr-vd">6.45 年</b></label>
+      <input type="range" id="yr-d" min="1" max="20" step="0.05" value="6.45">
+      <div class="unit">2021 年 10 月底综合债指数有效久期 6.45 年</div>
+    </div>
+    <div class="fld">
+      <label for="yr-dy">收益率上行 Δy<b id="yr-vdy">2.36 个百分点</b></label>
+      <input type="range" id="yr-dy" min="0" max="3" step="0.01" value="2.36">
+      <div class="unit">2022 年 10 年期国债 1.52% → 3.88%</div>
+    </div>
+    <div class="fld">
+      <label for="yr-cp">当年票息回报<b id="yr-vcp">2.2%</b></label>
+      <input type="range" id="yr-cp" min="0" max="5" step="0.1" value="2.2">
+      <div class="unit">持有债券收到的利息，约数</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat c"><span>公式估价格变动 −D × Δy</span><b id="yr-s1">−15.2%</b><em>久期 × 上行幅度</em></div>
+    <div class="stat j"><span>加回票息 ≈ 总回报</span><b id="yr-s2">−13.0%</b><em>价格变动 + 票息</em></div>
+    <div class="stat u"><span>2022 综合债实际</span><b id="yr-s3">−13.01%</b><em>彭博美国综合债券指数</em></div>
+    <div class="stat a"><span>每上行 1 个百分点</span><b id="yr-s4">−6.5%</b><em>价格约跌 D%</em></div>
+  </div>
+
+  <canvas class="chart" id="yr-chart" aria-label="三条横向条：陶土色是公式估的价格跌幅，玉绿色是加回的票息，灰蓝色是粗算总回报；竖虚线标出 2022 年综合债实际回报 −13.01%"></canvas>
+  <div class="hint"><i></i><span>看竖虚线：默认三条条形的末端（合计 −13.0%）几乎压在 −13.01% 的虚线上。把久期拖小或上行幅度拖小，合计会离虚线越来越远——那是别的假设情景，不是 2022 年。切到「长债组合（示意）」，公式算出约 −33%，而 2022 年长期国债指数实际 −29.2%：幅度一大，公式会把跌幅估重。</span></div>
+
+  <div class="advice" id="yr-advice"></div>
+
+  <div class="row">
+    <button class="btn" id="yr-b1" type="button">2022 综合债</button>
+    <button class="btn" id="yr-b2" type="button">只涨 1 个百分点</button>
+    <button class="btn" id="yr-b3" type="button">短债组合 · 2 年</button>
+    <button class="btn" id="yr-b4" type="button">长债组合 · 17 年（示意）</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="yr-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：价格变动 ≈ −D × Δy；总回报 ≈ 价格变动 + 票息，是粗算，不含信用利差与汇率等因素。来源：综合债指数久期 6.45 年（2021-10-31，基金招募说明书）；2022 年 10 年期国债 1.52% → 3.88%（FRED DGS10）；综合债券指数 −13.01%、长期国债指数 −29.2%（2022 年基金年报）。数值为约数演示，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-six">
+  <span class="sno">03 · 六只债排排站</span>
+  <h2>同一场利率上行，谁的久期长、谁跌得多</h2>
+  <p class="sdek">六只不含权债券，都是面值 100 元、按票息平价买入、每年付息一次，收益率都从票面利率涨 1 个百分点。点开下拉框选一只，条形图标出它的久期位置。</p>
+  <div class="concl"><b>一句话结论</b>默认选 10 年期、票息 3%：修正久期 8.53 年，涨 1 个百分点公式估跌 8.53%、精确跌 8.11%。同样 10 年期，票息 1.5% 的那只久期 9.22 年、精确跌 8.75%；30 年期 1.5% 票息的那只久期 24.02 年、精确跌 20.93%。</div>
+
+  <div class="ctl one">
+    <div class="fld">
+      <label for="sx-sel">选一只债券</label>
+      <select id="sx-sel" class="sel">
+        <option value="0">2 年期 · 票息 3%</option>
+        <option value="1">5 年期 · 票息 3%</option>
+        <option value="2" selected>10 年期 · 票息 3%</option>
+        <option value="3">10 年期 · 票息 1.5%</option>
+        <option value="4">30 年期 · 票息 5%</option>
+        <option value="5">30 年期 · 票息 1.5%</option>
+      </select>
+      <div class="unit">六只债都在平价附近买入，票息按年支付</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat u"><span>期限 / 票息</span><b id="sx-s1">10 年 / 3%</b><em>只是期限，不是久期</em></div>
+    <div class="stat j"><span>修正久期 D</span><b id="sx-s2">8.53 年</b><em>条形图的长度</em></div>
+    <div class="stat a"><span>公式估跌幅 −D × 1%</span><b id="sx-s3">−8.53%</b><em>收益率涨 1 个百分点</em></div>
+    <div class="stat c"><span>精确重算跌幅</span><b id="sx-s4">−8.11%</b><em>按现金流重新定价</em></div>
+  </div>
+
+  <canvas class="chart" id="sx-chart" aria-label="六只债券的修正久期横向条形图：2年3%、5年3%、10年3%、10年1.5%、30年5%、30年1.5%，选中的一只高亮"></canvas>
+  <div class="hint"><i></i><span>看两组对照：同为 10 年，票息 1.5% 的条比 3% 的略长（9.22 对 8.53）；同为 30 年，1.5% 的条比 5% 的长得多（24.02 对 15.37）。久期不是「还要等几年」：同样是 30 年，票息越薄，久期越接近 30 年。</span></div>
+
+  <div class="advice" id="sx-advice"></div>
+
+  <div class="row">
+    <button class="btn" id="sx-b1" type="button">10 年 · 票息 3%</button>
+    <button class="btn" id="sx-b2" type="button">30 年 · 票息 1.5%</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="sx-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径同第 01 节：面值 100 元、每年付息一次、平价买入；公式估跌幅 = −D × 1 个百分点，精确跌幅按收益率 +1 个百分点后重新折现。本台只做算术演示，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：久期和期限是不是一回事；同样涨 1 个百分点，哪只债久期最长、跌得最多；以及用久期公式算一次净值跌幅。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：「一只债券的期限是 30 年，所以收益率涨 1 个百分点时，它的价格大约跌 30%。」这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：下面四只不含权债券都在平价附近买入、票息按年支付。若它们的收益率同时上升 1 个百分点，哪一只跌得最多？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 2 年期、票息 3%</button>
+      <button class="btn" id="qz2-b" type="button">B. 10 年期、票息 1.5%</button>
+      <button class="btn" id="qz2-c" type="button">C. 10 年期、票息 5%</button>
+      <button class="btn" id="qz2-d" type="button">D. 5 年期、票息 3%</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：一只债券基金的平均修正久期为 6.5 年。若组合里债券的收益率整体上升 0.8 个百分点（其余条件不变），按久期公式，净值大约下跌百分之几？（填数字，如 5.2）</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="0.1" min="0" max="100" inputmode="decimal" aria-label="填写净值大约下跌的百分比">
+      <span>%</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <div class="note">说明：本页所有数字在浏览器内按同一组公式现算；历史数据来自公开披露文件。本页仅供认知学习，不构成投资建议。</div>
+</section>
