@@ -1,0 +1,173 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="lv-bench">
+  <span class="sno">01 · 继续还是停 · 换算台</span>
+  <h2>把已经投进去的划掉，只看往后两条路</h2>
+  <p class="sdek">拖四个滑块：已经投入的 C、继续还要追加的 A、做完能拿到的 V、现在停下能拿回的 R。看「继续净得」和「停下净得」谁高，以及那笔 C 为什么没有投票权。</p>
+  <div class="concl"><b>一句话结论</b>默认是那张 200 元的票：继续净得 50 元、停下净得 80 元，差额 −30 元——该停。已投入的 200 元在两条路里都已花掉，不参与比较；它只是让「不去就白扔」听起来像回事。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="sc-c">已投入 C（收不回）<b id="sc-vc">200 元</b></label>
+      <input type="range" id="sc-c" min="0" max="10000" step="100" value="200">
+      <div class="unit">已花掉的钱；不进下面的比较</div>
+    </div>
+    <div class="fld">
+      <label for="sc-a">还要再投 A<b id="sc-va">0 元</b></label>
+      <input type="range" id="sc-a" min="0" max="5000" step="100" value="0">
+      <div class="unit">继续做下去还要掏的钱</div>
+    </div>
+    <div class="fld">
+      <label for="sc-v">做完值 V<b id="sc-vv">50 元</b></label>
+      <input type="range" id="sc-v" min="0" max="10000" step="50" value="50">
+      <div class="unit">做完之后能得到的价值</div>
+    </div>
+    <div class="fld">
+      <label for="sc-r">停下拿回 R<b id="sc-vr">80 元</b></label>
+      <input type="range" id="sc-r" min="0" max="5000" step="50" value="80">
+      <div class="unit">转卖、退一部分、腾出的时间</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>继续净得 V − A</span><b id="sc-s1">50 元</b><em>做完拿到的减去还要投的</em></div>
+    <div class="stat a"><span>停下净得 R</span><b id="sc-s2">80 元</b><em>现在收手还能拿回的</em></div>
+    <div class="stat u"><span>差额 D = (V − A) − R</span><b id="sc-s3">−30 元</b><em>正数继续，负数停</em></div>
+    <div class="stat c"><span>判定</span><b id="sc-s4">停</b><em id="sc-s4e">临界完成价值 V* = 80 元</em></div>
+  </div>
+
+  <canvas class="chart" id="sc-chart" aria-label="三条横向条：灰色是已投入的 C（不参与比较），玉绿是继续净得，琥珀是停下净得"></canvas>
+  <div class="hint"><i></i><span>灰色那条是已经花掉的 C：再长也不投票（它不参与比较）。只比下面两条——玉绿「继续净得」与琥珀「停下净得」，谁的条长就选谁。默认这组：50 对 80，该停。</span></div>
+
+  <div class="advice" id="sc-advice">继续净得 50 元，停下净得 80 元：继续比停下少 30 元 → 该停。把已投入的 200 元同时从两条路里减掉，差额还是 −30 元。</div>
+
+  <div class="row">
+    <button class="btn" id="sc-b1" type="button">默认：200 元的票</button>
+    <button class="btn" id="sc-b2" type="button">旧车大修</button>
+    <button class="btn" id="sc-b3" type="button">学到一半的课</button>
+    <button class="btn" id="sc-b4" type="button">待开张的小店</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="sc-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：D = (V − A) − R；D &gt; 0 继续、D &lt; 0 停。临界完成价值 V* = R + A：做完值超过它就值得继续。本台只做算术演示，不构成投资建议。</div>
+</section>
+<section class="sec" id="lv-line">
+  <span class="sno">02 · 临界线：C 两边都写，会自己抵消</span>
+  <h2>门槛是「停下拿回的 + 还要再投的」，不是「已经投进去的」</h2>
+  <p class="sdek">改 A、R、C 三个数：看「继续净得」与「停下净得」两条实线在哪一点相交，再把 C 同时从两边扣掉（两条虚线）——交点纹丝不动。陶土色竖线是「回本思维」错设的门槛 C + A。</p>
+  <div class="concl"><b>一句话结论</b>默认 A = 0、R = 80 元、C = 200 元：正确的临界完成价值是 80 元；把 C 同时从两条路里减掉，两条线一起下移 200 元，交点仍在 80 元；而「回本思维」会把门槛设到 200 元，凭空抬高 200 元。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="ln-a">还要再投 A<b id="ln-va">0 元</b></label>
+      <input type="range" id="ln-a" min="0" max="5000" step="100" value="0">
+      <div class="unit">继续做完还要追加的投入</div>
+    </div>
+    <div class="fld">
+      <label for="ln-r">停下拿回 R<b id="ln-vr">80 元</b></label>
+      <input type="range" id="ln-r" min="0" max="5000" step="50" value="80">
+      <div class="unit">现在收手还能拿回的残值</div>
+    </div>
+    <div class="fld">
+      <label for="ln-c">已投入 C<b id="ln-vc">200 元</b></label>
+      <input type="range" id="ln-c" min="0" max="10000" step="100" value="200">
+      <div class="unit">只用来对比两种错算，不改正确门槛</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>正确临界 V* = R + A</span><b id="ln-s1">80 元</b><em>做完值超过它就继续</em></div>
+    <div class="stat c"><span>回本思维门槛 C + A</span><b id="ln-s2">200 元</b><em>错：把 C 算进了门槛</em></div>
+    <div class="stat a"><span>门槛被抬高了多少</span><b id="ln-s3">200 元</b><em>正好等于 C</em></div>
+    <div class="stat u"><span>两边同扣 C 后的交点</span><b id="ln-s4">80 元</b><em>没有动</em></div>
+  </div>
+
+  <canvas class="chart" id="ln-chart" aria-label="横轴是做完的价值 V，纵轴是净得：玉绿实线是继续净得，琥珀实线是停下净得，两条虚线是两边同扣 C 后的结果，两条线的交点都在 V*"></canvas>
+  <div class="hint"><i></i><span>看两条实线的交点：交点在 V* = R + A。两条虚线（两边同扣 C）平行下移，交点的横坐标没变——这就是「C 两边都写会自己抵消」。陶土色竖线 C + A 是回本思维的门槛，它在正确门槛的右边，把中间一段本可继续的事误判成了「不值」。</span></div>
+
+  <div class="advice" id="ln-advice">正确的临界完成价值 V* = R + A = 80 元：做完值超过 80 元就该继续。回本思维把门槛设到 C + A = 200 元，凭空抬高 200 元；把 C 同时从两条路里减掉，两条线一起下移 200 元，交点仍在 80 元。</div>
+
+  <div class="row">
+    <button class="btn" id="ln-b1" type="button">票：A 0 · R 80 · C 200</button>
+    <button class="btn" id="ln-b2" type="button">旧车：A 1,200 · R 1,500 · C 8,500</button>
+    <button class="btn" id="ln-b3" type="button">小店：A 2,500 · R 1,500 · C 8,000</button>
+    <button class="btn" id="ln-b4" type="button">课：A 0 · R 200 · C 2,000</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="ln-reset" type="button">重置</button>
+  </div>
+  <div class="note">口径：继续净得 = V − A；停下净得 = R；两边同扣 C 后分别为 V − A − C 与 R − C。交点满足 V − A = R，即 V = R + A。</div>
+</section>
+<section class="sec" id="lv-ev">
+  <span class="sno">03 · 真实实验对照台</span>
+  <h2>同一个决定，加一笔「已经花掉的钱」，人就变了</h2>
+  <p class="sdek">五组公开发表的数据，选一组看两组人的差距。数字照原论文与元分析抄录，未做调整。</p>
+  <div class="concl"><b>一句话结论</b>默认看隐形飞机：已经投了 900 万（完成 90%）的人，85.4%（41/48）选继续；从零开始、只问要不要投 100 万的人，只有 16.7%（10/60）选继续——两条路的经济账其实一样，差的只是那笔已经花掉的钱。</div>
+
+  <div class="ctl one">
+    <div class="fld">
+      <label for="ev-sel">选一组实验</label>
+      <select id="ev-sel" class="sel">
+        <option value="plane">隐形飞机：已投 900 万（完成 90%）vs 从零开始</option>
+        <option value="ski">滑雪票：更贵但更差 vs 更便宜但更好玩</option>
+        <option value="ticket">剧院季票：全价 vs 折扣，看了多少场</option>
+        <option value="lottery">彩票兑换：劳动赢来 vs 白送</option>
+        <option value="meta">元分析：98 个效应量合并</option>
+      </select>
+      <div class="unit">数字来自原论文与元分析，未做调整</div>
+    </div>
+  </div>
+
+  <canvas class="chart" id="ev-chart" aria-label="成组横向条形图：有沉没成本的一组与对照组的结果对比"></canvas>
+  <div class="hint"><i></i><span>默认两条：上面是「已投 900 万组」，下面是「从零开始组」；两组的结果差 68.8 个百分点。切到「元分析」时，虚线是效应量 d 的小（0.2）、中（0.5）、大（0.8）参考线。</span></div>
+
+  <div class="advice" id="ev-advice"></div>
+
+  <div class="row">
+    <span class="sp"></span>
+    <button class="btn ghost" id="ev-reset" type="button">重置</button>
+  </div>
+  <div class="note">来源：Arkes &amp; Blumer (1985)；Ronayne, Sgroi &amp; Tuckwell (2021)；Roth, Robbert &amp; Straus (2015)。「d」是标准化均值差（效应量），0.2 左右算小、0.5 左右中等、0.8 左右大。</div>
+</section>
+<section class="sec" id="lv-quiz">
+  <span class="sno">04 · 三道检验题</span>
+  <h2>把这一讲判一遍、算一遍</h2>
+  <p class="sdek">不提前给答案；选完或填完后点「提交答案」，页面即时判分并给解析。数值题容许 ±2% 误差。</p>
+  <div class="concl"><b>一句话结论</b>三题分别考：已投入的钱该不该进比较；一张 300 元的票该不该去；以及用增量判据算一次「继续比放弃多多少」。</div>
+
+  <div class="quiz-q" id="qz-q1">
+    <h3>1. 判断：「已经投进去的 80 万，只有继续才能赚回来，所以它应当算进要不要继续的比较里。」这句话对吗？</h3>
+    <p>选「对」或「不对」。</p>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q2">
+    <h3>2. 选择：一张 300 元、不可退的票。去了的净体验值 120 元（已扣路费与时间），不去在家休息值 150 元。按增量判据，该怎么选？</h3>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 去：不去就白扔 300 元</button>
+      <button class="btn" id="qz2-b" type="button">B. 不去：去了净得 120，不去 150，差 −30 元</button>
+      <button class="btn" id="qz2-c" type="button">C. 去：300 元的票不能浪费</button>
+      <button class="btn" id="qz2-d" type="button">D. 去：300 大于 150</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q" id="qz-q3">
+    <h3>3. 简单计算：某小店已投入 6,000 元，再投 3,000 元即可开张；开张后值 10,000 元，现在放弃能拿回 2,000 元。继续比放弃多多少元？</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="100" min="-100000" max="100000" inputmode="decimal" aria-label="填写金额（元）">
+      <span>元</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交答案</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <div class="note">说明：本页所有数字在浏览器内按同一组公式现算；实验数字来自公开发表的论文与元分析，均为示例性数据。本页仅供认知学习，不构成投资建议。</div>
+</section>
