@@ -1,0 +1,218 @@
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<button id="themeBtn" class="theme" type="button" hidden tabindex="-1" aria-hidden="true"></button>
+<section class="sec" id="bd-lab">
+  <span class="sno">01 · 关窗卧室实验台</span>
+  <h2>拖四个数字，看一夜的 CO₂ 曲线</h2>
+  <p class="sdek">把房间当成一只搅匀的盒子：人不停往里呼 CO₂，窗缝不停把室内空气换成室外空气。拖着改体积、人数、换气次数和时长，读出现点浓度、稳态浓度、时间常数和越过 1,000 ppm 的时刻。</p>
+  <div class="concl"><b>一句话结论</b>默认是 30 立方米卧室、2 名成人睡着、每小时只换 0.3 次气：稳态 3,309 ppm，睡 8 小时到 3,047 ppm，刚睡下约 45 分钟就越过 1,000 ppm 线。</div>
+
+  <div class="ctl four">
+    <div class="fld">
+      <label for="bd-v">房间体积 V<b id="bd-vv">30 m³</b></label>
+      <input type="range" id="bd-v" min="12" max="80" step="1" value="30">
+      <div class="unit">约 12 平方米 × 2.5 米层高</div>
+    </div>
+    <div class="fld">
+      <label for="bd-n">屋里人数 N<b id="bd-nv">2 人</b></label>
+      <input type="range" id="bd-n" min="1" max="4" step="1" value="2">
+      <div class="unit">每人呼出速率见下方选项</div>
+    </div>
+    <div class="fld">
+      <label for="bd-ach">换气次数 ACH<b id="bd-achv">0.30 次/时</b></label>
+      <input type="range" id="bd-ach" min="0.1" max="4" step="0.05" value="0.3">
+      <div class="unit">每小时换掉几个房间体积的空气</div>
+    </div>
+    <div class="fld">
+      <label for="bd-t">时长 t<b id="bd-tv">8 小时</b></label>
+      <input type="range" id="bd-t" min="1" max="12" step="1" value="8">
+      <div class="unit">睡下多久后看读数</div>
+    </div>
+  </div>
+
+  <div class="rowsel">
+    <label for="bd-sel">每人呼出速率 G/N</label>
+    <select class="sel" id="bd-sel">
+      <option value="13">成人睡眠：约 13 升/时（0.0036 升/秒）</option>
+      <option value="9">儿童睡眠：约 9 升/时（0.0025 升/秒）</option>
+      <option value="18.7">成人清醒坐着：约 18.7 升/时（0.0052 升/秒）</option>
+    </select>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>t 小时后：C(t)</span><b id="bd-s1">3,047 ppm</b><em>当前读数</em></div>
+    <div class="stat a"><span>稳态浓度 C∞</span><b id="bd-s2">3,309 ppm</b><em>420 + 呼出量 ÷ 新风量</em></div>
+    <div class="stat u"><span>时间常数 τ</span><b id="bd-s3">3.33 小时</b><em>V ÷ Q，3 个 τ 走完 95%</em></div>
+    <div class="stat c"><span>越过 1,000 ppm 的时刻</span><b id="bd-s4">约 45 分钟</b><em>国标 1 小时均值限值</em></div>
+  </div>
+
+  <canvas class="chart" id="bd-chart" aria-label="睡下后的 CO₂ 浓度曲线：玉绿实线按公式逐点计算，琥珀虚线是稳态高度，陶土虚线是 1,000 ppm 国标线，圆点是当前时刻的读数"></canvas>
+  <div class="hint"><i></i><span>看三条线：玉绿实线越往右越平，贴向琥珀虚线（稳态）；它和陶土虚线（1,000 ppm）的交点，就是越过国标线的时刻。把「换气次数」拖过 1.5，整条曲线会压到陶土虚线下面。</span></div>
+
+  <div class="advice" id="bd-advice"></div>
+
+  <div class="row">
+    <button class="btn" id="bd-b1" type="button">关窗睡一晚</button>
+    <button class="btn" id="bd-b2" type="button">窗留一条缝</button>
+    <button class="btn" id="bd-b3" type="button">儿童房关窗</button>
+    <button class="btn" id="bd-b4" type="button">按国标新风 30 m³/(h·人)</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="bd-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="vf-lab">
+  <span class="sno">02 · 半夜开窗 vs 整夜留缝</span>
+  <h2>开窗 10 分钟，能顶到天亮吗</h2>
+  <p class="sdek">同一间 30 立方米卧室、2 名成人（共 26 升/时），整夜关窗只换 0.3 次/时。三种做法：一直关着；睡到第 3 小时开窗猛通一阵再关上；整夜把窗留一条小缝。拖三根滑块比较早上的读数。</p>
+  <div class="concl"><b>一句话结论</b>默认参数下：整夜关窗早上 3,047 ppm；第 3 小时开窗 10 分钟，把 2,134 ppm 洗到 714 ppm，关窗再睡到早上又回到 2,700 ppm；整夜留缝（1.5 次/时）才是 998 ppm。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="vf-open">开窗时的换气次数<b id="vf-ov">12 次/时</b></label>
+      <input type="range" id="vf-open" min="3" max="20" step="1" value="12">
+      <div class="unit">窗开大 + 有风时可能有 10–20 次/时</div>
+    </div>
+    <div class="fld">
+      <label for="vf-min">开窗持续多久<b id="vf-mv">10 分钟</b></label>
+      <input type="range" id="vf-min" min="5" max="30" step="1" value="10">
+      <div class="unit">第 3 小时打开，到点关上</div>
+    </div>
+    <div class="fld">
+      <label for="vf-crack">整夜留缝的换气次数<b id="vf-cv">1.5 次/时</b></label>
+      <input type="range" id="vf-crack" min="0.3" max="2.5" step="0.1" value="1.5">
+      <div class="unit">窗只留一条缝、开一整夜</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat u"><span>整夜关窗 · 早上 8 h</span><b id="vf-s1">3,047 ppm</b><em>什么也不做</em></div>
+    <div class="stat a"><span>开窗结束时 · 最低读数</span><b id="vf-s2">714 ppm</b><em>看着很干净</em></div>
+    <div class="stat c"><span>开窗后又关上 · 早上 8 h</span><b id="vf-s3">2,700 ppm</b><em>比不折腾只低 347</em></div>
+    <div class="stat j"><span>整夜留缝 · 早上 8 h</span><b id="vf-s4">998 ppm</b><em>整夜压在 1,000 线下</em></div>
+  </div>
+
+  <canvas class="chart" id="vf-chart" aria-label="三整夜的 CO₂ 曲线：灰蓝虚线是整夜关窗，琥珀实线是第 3 小时开窗一段再关上，玉绿实线是整夜留缝；陶土虚线是 1,000 ppm"></canvas>
+  <div class="legend">
+    <span style="color:var(--blue)"><i class="d" style="background:var(--blue)"></i>整夜关窗（0.3 次/时）</span>
+    <span style="color:var(--amber)"><i style="background:var(--amber)"></i>第 3 小时开窗一段再关上</span>
+    <span style="color:var(--jade)"><i style="background:var(--jade)"></i>整夜留缝</span>
+    <span style="color:var(--clay)"><i class="d" style="background:var(--clay)"></i>1,000 ppm</span>
+  </div>
+  <div class="hint"><i></i><span>看琥珀线：开窗那一下掉得很深，但一关窗就重新往上爬，几个小时就追回大半；看玉绿线：留缝不掉那么狠，却能一直压在 1,000 ppm 下面。窗开那段用淡琥珀色背景标出。</span></div>
+
+  <div class="advice" id="vf-advice"></div>
+
+  <div class="row">
+    <button class="btn" id="vf-b1" type="button">开窗 10 分钟</button>
+    <button class="btn" id="vf-b2" type="button">开窗 30 分钟</button>
+    <button class="btn" id="vf-b3" type="button">只留更小的缝</button>
+    <button class="btn" id="vf-b4" type="button">开大窗 15 分钟</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="vf-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="cmp-lab">
+  <span class="sno">03 · 实验与标准对照台</span>
+  <h2>四组实测，和一间成人卧室的稳态</h2>
+  <p class="sdek">点下面的按钮切换数据集，看实测的 CO₂ 浓度落在 1,000 ppm 线的哪一边，以及研究者同时测到了什么。数字都来自公开论文与国家标准，口径写在各组说明里。</p>
+  <div class="concl"><b>一句话结论</b>默认的睡眠实验里，开窗把卧室平均 CO₂ 从 2,585 ppm 降到 660 ppm，自评空气更新鲜、次日逻辑思维测试更好（14 名受试者，效果量约 3%）。横条落在 1,000 ppm 左边的是低浓度条件。</div>
+
+  <div class="row" id="cmp-tabs">
+    <button class="btn" id="cmp-b1" type="button">睡眠·开窗</button>
+    <button class="btn" id="cmp-b2" type="button">睡眠·隐蔽小风机</button>
+    <button class="btn" id="cmp-b3" type="button">办公室加 CO₂</button>
+    <button class="btn" id="cmp-b4" type="button">决策测试舱</button>
+    <button class="btn" id="cmp-b5" type="button">成人卧室稳态</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="cmp-reset" type="button">重置</button>
+  </div>
+
+  <canvas class="chart" id="cmp-chart" aria-label="横向条形图：不同条件下实测或算出的室内二氧化碳浓度，陶土虚线为 1,000 ppm"></canvas>
+  <div class="advice" id="cmp-note"></div>
+</section>
+<section class="sec" id="inv-lab">
+  <span class="sno">04 · 检测仪反推换气次数</span>
+  <h2>手上有检测仪？量出你家窗户的换气次数</h2>
+  <p class="sdek">关窗睡一夜把 CO₂ 攒高，第二天打开窗（人离开房间），隔 Δt 分钟读两次：C₁ 和 C₂。衰减的快慢就是换气次数——算法是 ACH = ln[(C₁ − 420) ÷ (C₂ − 420)] ÷ Δt（Δt 换成小时）。</p>
+  <div class="concl"><b>一句话结论</b>默认 10 分钟内从 2,500 降到 900 ppm：算出换气 8.80 次/时，对应每小时 264 立方米新风。这个开度整夜开着到早上 519 ppm，但太冷；窗缝收小到约 1.5 次/时就能稳住 998 ppm。</div>
+
+  <div class="ctl">
+    <div class="fld">
+      <label for="inv-c1">开窗前读数 C₁<b id="inv-c1v">2,500 ppm</b></label>
+      <input type="range" id="inv-c1" min="1000" max="3500" step="50" value="2500">
+      <div class="unit">关窗一整夜后通常 1,500–3,500</div>
+    </div>
+    <div class="fld">
+      <label for="inv-c2">Δt 分钟后读数 C₂<b id="inv-c2v">900 ppm</b></label>
+      <input type="range" id="inv-c2" min="450" max="3000" step="50" value="900">
+      <div class="unit">C₂ 要比 C₁ 低一截才测得准</div>
+    </div>
+    <div class="fld">
+      <label for="inv-dt">两次读数间隔 Δt<b id="inv-dtv">10 分钟</b></label>
+      <input type="range" id="inv-dt" min="5" max="30" step="1" value="10">
+      <div class="unit">建议 5–15 分钟，人离开房间</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat j"><span>实测换气次数 ACH</span><b id="inv-s1">8.80 次/时</b><em>窗这个开度下</em></div>
+    <div class="stat u"><span>每小时新风量 Q</span><b id="inv-s2">264 m³/h</b><em>按 30 m³ 卧室折算</em></div>
+    <div class="stat a"><span>保持这个开度 · 稳态</span><b id="inv-s3">519 ppm</b><em>30 m³、2 名成人睡着</em></div>
+    <div class="stat c"><span>折合每人每小时新风</span><b id="inv-s4">132 m³/(h·人)</b><em>国标要求 ≥ 30</em></div>
+  </div>
+
+  <canvas class="chart sm" id="inv-chart" aria-label="开窗后的衰减曲线：从 C₁ 按指数下降到 C₂，虚线是室外 420 ppm"></canvas>
+  <div class="hint"><i></i><span>两点决定一条衰减曲线：掉得越陡，换气越快。测量时人最好离开房间，否则呼出的 CO₂ 会让读数掉得慢，反推出来的换气次数会偏小。</span></div>
+
+  <div class="advice" id="inv-advice"></div>
+
+  <div class="row">
+    <button class="btn" id="inv-b1" type="button">开大窗（默认）</button>
+    <button class="btn" id="inv-b2" type="button">窗留小缝</button>
+    <button class="btn" id="inv-b3" type="button">对流大风</button>
+    <button class="btn" id="inv-b4" type="button">掉得较慢</button>
+    <span class="sp"></span>
+    <button class="btn ghost" id="inv-reset" type="button">重置</button>
+  </div>
+</section>
+<section class="sec" id="qz-lab">
+  <span class="sno">05 · 三道检验题</span>
+  <h2>选一选、填一填，当场判分</h2>
+  <p class="sdek">三道题对应讲义第 8 节。数值题容许 ±2% 的误差；做完点「提交判分」看解析。</p>
+
+  <div class="quiz-q">
+    <h3>1. 判断：「关窗睡一晚，早上 CO₂ 到 3,000 ppm，主要是因为房间太小了。」</h3>
+    <div class="ans">
+      <button class="btn" id="qz1-yes" type="button">对</button>
+      <button class="btn" id="qz1-no" type="button">不对</button>
+    </div>
+    <div class="verdict" id="qz1-v"></div>
+  </div>
+
+  <div class="quiz-q">
+    <h3>2. 选择：30 m³ 卧室、2 名成人（各 13 升/时）、室外 420 ppm，睡 8 小时。哪一组最接近「换气 0.3 次/时」与「换气 1.5 次/时」的早上读数？</h3>
+    <p>换气 0.3 次/时 与 换气 1.5 次/时</p>
+    <div class="ans">
+      <button class="btn" id="qz2-a" type="button">A. 约 1,050 与约 1,050</button>
+      <button class="btn" id="qz2-b" type="button">B. 约 3,050 与约 1,000</button>
+      <button class="btn" id="qz2-c" type="button">C. 约 3,050 与约 2,100</button>
+      <button class="btn" id="qz2-d" type="button">D. 约 1,900 与约 700</button>
+    </div>
+    <div class="verdict" id="qz2-v"></div>
+  </div>
+
+  <div class="quiz-q">
+    <h3>3. 计算：30 m³ 卧室、2 名成人（共 26 升/时）、室外 420 ppm，整夜换气 0.6 次/时。按稳态公式，室内 CO₂ 约为多少 ppm？（取整数）</h3>
+    <div class="ans">
+      <input type="number" id="qz3-in" step="1" inputmode="decimal" placeholder="填整数，如 1200">
+      <span>ppm</span>
+    </div>
+    <div class="verdict" id="qz3-v"></div>
+  </div>
+
+  <div class="qbar">
+    <button class="btn main" id="qz-submit" type="button">提交判分</button>
+    <button class="btn ghost" id="qz-reset" type="button">重置</button>
+    <span class="qscore" id="qz-score">尚未作答</span>
+  </div>
+  <div class="note">提示：稳态只与「呼出量 ÷ 每小时新风量」和室外本底有关；房间体积只影响多快到顶。</div>
+</section>
